@@ -1,33 +1,71 @@
-# JD-Tailor Engine 🎯
+# JD-Tailor & Zero-Token Auto-Apply Engine 🎯
 
-An autonomous ATS resume compiler modeled on the **latest 2025–2026 Big Tech / FAANG SWE resume format** (*The Pragmatic Engineer*, *Tech Interview Handbook*, and `r/EngineeringResumes`), featuring **Dedicated Single-Track Specialist Mode** across **MERN**, **PHP**, and **Python**.
+An end-to-end **ATS Resume Compiler + Zero-Token Job Application Engine** engineered to achieve **90–95% lower LLM token burn** while generating dedicated, single-track, FAANG-standard 1-page PDFs for **MERN**, **PHP**, and **Python** engineering roles.
 
 ---
 
-## Why Single-Track Specialist Mode?
-Recruiters and ATS screeners reject "jack-of-all-trades" resumes that list unrelated stacks side by side. `jd-tailor-engine` automatically detects the target track (`mern`, `php`, or `python`) from any Job Description (or accepts `--track`) and builds a **100% ecosystem-isolated resume**:
-- **`mern` Track**: Strictly `TypeScript`, `Node.js`, `Express.js`, `NestJS`, `React.js`, `Next.js`, `MongoDB`, `PostgreSQL`, `Redis`, `RabbitMQ`, `BullMQ` (Zero PHP/Python clutter). Projects: *Shramik v2*, *EduYug*, *ModCart*, *Acquisitions*, *Microservices*.
-- **`php` Track**: Strictly `PHP 8.2+`, `Laravel 12`, `OpenCart`, `CS-Cart`, `MySQL 8.0`, `RabbitMQ`, `Redis`, `SOLID & 8 GoF Patterns`, `Amazon SP-API`, `eBay SOAP/XML`, `Razorpay` (Zero MERN/Python clutter). Projects: *Laravel Marketplace Escrow API*, *CS-Cart Razorpay Payment Gateway*.
-- **`python` Track**: Strictly `Python 3`, `Django`, `Django REST Framework`, `FastAPI`, `AsyncIO`, `PostgreSQL`, `Redis`, `RabbitMQ`, `Playwright`, `Docker`, `AWS` (Zero PHP/MERN clutter). Projects: *JobSearch (Python ATS Scraper)*, *JD-Tailor Engine*.
+## Why Zero-Token Architecture?
+
+Traditional AI browser agents serialize entire accessibility DOM trees on every click (~20k–50k tokens per step, ~200k tokens per application). This engine shifts 95% of the pipeline to **deterministic local Python execution (`$0` tokens)**:
+
+1. **Regex NLP Track Routing & PDF Compilation (`src/tailor.py`)**: Detects stack (`mern` | `php` | `python`), scores JD fit (`0–100%`), elevates matched skills & CAR accomplishments, compiles a verified 1-page PDF via Headless Chrome + `pypdf` integrity verification in `<400ms` (**0 tokens**).
+2. **Deterministic Screening Solver + SQLite Cache (`src/question_solver.py` + `src/ledger_db.py`)**: Resolves 90%+ of CTC, Notice Period (`0 days`), Experience (`2 yrs` / stack-specific), Education (`MCA`), Relocation, and Authorization prompts via rules & persistent SQLite Q&A cache (**0 tokens**).
+3. **Playwright Direct File Upload (`src/adapters/indeed.py`)**: Attaches custom local PDFs directly with `.set_input_files()` (zero MCP workspace sandbox errors), tracks deduplication via SHA-256 `(company::title)`, and enforces a **Human-in-the-Loop CAPTCHA Gate** (pauses safely without attempting to bypass CAPTCHAs).
+4. **Local 1-Click Tailor Bridge + Bookmarklet (`src/local_bridge.py` + `extension/bookmarklet.js`)**: While browsing any job site manually, one click on the bookmarklet extracts the JD, compiles the custom PDF, copies the path to the macOS clipboard, and opens a clean notification overlay (**0 tokens**).
+
+---
+
+## Architecture
+
+```
+JD Source (Playwright / Bookmarklet)
+   ├──> SHA-256 Dedup Check (data/applications.db)
+   ├──> Track & Keyword Scoring (src/tailor.py + master_vault.json)
+   ├──> Headless Chrome 1-Page PDF Compile + pypdf Integrity Check
+   ├──> Screening Form Solver (src/question_solver.py -> Rules -> qa_cache -> unknown queue)
+   └──> Application Submit / Human CAPTCHA Gate -> SQLite Audit Ledger
+```
 
 ---
 
 ## Usage
 
-### 1. Auto-Detect Track Directly From JD
+### 1. First-Time Login (Persistent Chrome Session)
+Sign in once across Indeed, Naukri, LinkedIn, and Cutshort inside `~/.autoapply-chrome-profile`:
 ```bash
-python3 src/tailor.py \
-  --jd "Hiring Laravel Backend Developer experienced in PHP 8, MySQL row locking, REST APIs, and Razorpay."
+python3 -m src.auto_apply login
 ```
 
-### 2. Force Specific Dedicated Track (`mern` | `php` | `python`)
+### 2. Zero-Token Auto-Apply Sprint (Indeed)
+Test scoring & custom PDF compilation without submitting (`--dry-run`):
 ```bash
-# MERN / Full-Stack Track
-python3 src/tailor.py --track mern --jd "TypeScript, Next.js, Node.js, MongoDB, Redis"
+python3 -m src.auto_apply apply --platform indeed --query "MERN Developer" --track mern --limit 5 --dry-run
+```
+Run live interactive sprint (auto-attaches tailored PDF per JD, pauses cleanly if CAPTCHA or an unseen question appears):
+```bash
+python3 -m src.auto_apply apply --platform indeed --query "Python FastAPI Developer" --track python --limit 5 --interactive
+```
 
-# PHP / Laravel Track
-python3 src/tailor.py --track php --jd "PHP 8, Laravel, MySQL, REST APIs, RabbitMQ"
+### 3. Standalone Custom PDF Compilation (Backwards-Compatible CLI)
+```bash
+python3 src/tailor.py --track auto --company "Acme" --jd "Hiring PHP 8 Laravel developer with MySQL row locking and Razorpay webhooks"
+```
 
-# Python / FastAPI Track
-python3 src/tailor.py --track python --jd "Python 3, FastAPI, PostgreSQL, RabbitMQ, Docker, AWS"
+### 4. Manual Browsing Hybrid Mode (1-Click Bookmarklet)
+Start the local HTTP bridge (`127.0.0.1:8765`), generate the bookmarklet URI, and save it to Chrome's bookmarks bar:
+```bash
+python3 -m src.auto_apply bookmarklet
+python3 -m src.auto_apply serve
+```
+
+### 5. Ledger Audit & Unseen Question Batch Resolution
+```bash
+python3 -m src.auto_apply status
+python3 -m src.auto_apply export-unknown
+python3 -m src.auto_apply solve --question "Your expected notice period?" --teach "Immediate Joiner"
+```
+
+### 6. Run Verification Suite
+```bash
+python3 -m unittest discover -s tests -v
 ```

@@ -1,0 +1,355 @@
+"""
+Zero-Token Indeed Playwright Automation Adapter.
+Handles search, DOM JD extraction, SHA-256 deduplication, deterministic per-JD
+1-page PDF compilation, modal resume upload via set_input_files, rule-based
+question solving, and a strict Human-in-the-Loop CAPTCHA gate (never bypasses CAPTCHA).
+"""
+
+import time
+import urllib.parse
+from typing import Any, Dict, List, Optional
+
+from ..browser_session import human_pause
+from ..ledger_db import LedgerDB
+from ..question_solver import DeterministicQuestionSolver
+from ..tailor import tailor_resume_for_jd
+
+
+class IndeedAdapter:
+    """Automates Indeed India Easily Apply workflow with zero LLM tokens."""
+
+    BASE_SEARCH_URL = "https://in.indeed.com/jobs"
+
+    def __init__(
+        self,
+        db: LedgerDB,
+        solver: DeterministicQuestionSolver,
+        min_score: float = 40.0,
+        captcha_wait_sec: int = 120,
+        dry_run: bool = False,
+        pause_on_unknown: bool = False,
+    ):
+        self.db = db
+        self.solver = solver
+        self.min_score = min_score
+        self.captcha_wait_sec = captcha_wait_sec
+        self.dry_run = dry_run
+        self.pause_on_unknown = pause_on_unknown
+
+    def build_search_url(self, query: str, location: str = "India", easily_apply: bool = True, days: int = 14) -> str:
+        params = {
+            "q": query,
+            "l": location,
+            "fromage": str(days),
+        }
+        if easily_apply:
+            params["ia"] = "1"
+        return f"{self.BASE_SEARCH_URL}?{urllib.parse.urlencode(params)}"
+
+    def _extract_active_pane(self, page) -> Dict[str, str]:
+        """Extract job title, company, URL, and full JD text from active right pane."""
+        title = ""
+        for sel in (
+            "h2.jobsearch-JobInfoHeader-title",
+            "[data-testid='jobsearch-JobInfoHeader-title']",
+            "h1.jobsearch-JobInfoHeader-title",
+        ):
+            loc = page.locator(sel).first
+            if loc.count() > 0:
+                title = loc.inner_text().replace("- job post", "").strip()
+                if title:
+                    break
+
+        company = ""
+        for sel in (
+            "[data-testid='inlineHeader-companyName'] a",
+            "[data-testid='inlineHeader-companyName']",
+            "[data-company-name='true']",
+        ):
+            loc = page.locator(sel).first
+            if loc.count() > 0:
+                company = loc.inner_text().strip()
+                if company:
+                    break
+
+        jd_text = ""
+        jd_loc = page.locator("#jobDescriptionText").first
+        if jd_loc.count() > 0:
+            jd_text = jd_loc.inner_text().strip()
+
+        return {
+            "title": title,
+            "company": company or "Unknown Company",
+            "jd_text": jd_text,
+            "job_url": page.url,
+        }
+
+    def _has_captcha(self, page) -> bool:
+        captcha_selectors = (
+            "iframe[src*='recaptcha']",
+            "iframe[title*='reCAPTCHA']",
+            "iframe[src*='hcaptcha']",
+            "iframe[src*='challenges.cloudflare.com']",
+            "[id*='captcha']",
+        )
+        for sel in captcha_selectors:
+            loc = page.locator(sel)
+            for idx in range(min(loc.count(), 3)):
+                try:
+                    if loc.nth(idx).is_visible():
+                        return True
+                except Exception:
+                    continue
+        return False
+
+    def _wait_for_human_captcha(self, page, company: str, title: str) -> bool:
+        """Pause cleanly without bypassing until human solves CAPTCHA in Chrome."""
+        if self.captcha_wait_sec <= 0:
+            return False
+
+        print(f"\n[!] CAPTCHA detected for {company} — {title}")
+        print(f"    Please solve the verification in the open Chrome window ({page.url}).")
+        print(f"    Waiting up to {self.captcha_wait_sec}s...")
+
+        deadline = time.time() + self.captcha_wait_sec
+        while time.time() < deadline:
+            # Check if confirmation already happened (user clicked Submit too)
+            if "post-apply" in page.url or "submitted" in page.url.lower():
+                return True
+            submit_btn = page.locator("button:has-text('Submit your application')").first
+            if submit_btn.count() > 0 and submit_btn.is_enabled() and not self._has_captcha(page):
+                return True
+            time.sleep(2.0)
+
+        return False
+
+    def _handle_resume_step(self, page, pdf_path: str) -> bool:
+        """Upload tailored 1-page PDF directly into SmartApply file input."""
+        upload_trigger = page.locator("button:has-text('Upload a different file'), button:has-text('Upload a resume')").first
+        file_input = page.locator("input[type='file']").first
+
+        if upload_trigger.count() > 0 and upload_trigger.is_visible():
+            upload_trigger.click()
+            human_pause(350, 700)
+
+        if file_input.count() == 0:
+            return False
+
+        file_input.set_input_files(pdf_path)
+        human_pause(900, 1600)
+        return True
+
+    def _solve_question_block(self, block, company: str, title: str, job_url: str) -> bool:
+        """Inspect one screening question block and fill via DeterministicQuestionSolver."""
+        label_loc = block.locator("label, legend, span[id*='label']").first
+        question_text = label_loc.inner_text().strip() if label_loc.count() > 0 else ""
+        if not question_text:
+            return True
+
+        # Determine input control type
+        select_loc = block.locator("select").first
+        radio_locs = block.locator("input[type='radio']")
+        text_loc = block.locator("input[type='text'], input[type='number'], input[type='tel'], textarea").first
+
+        if select_loc.count() > 0:
+            options = [opt.inner_text().strip() for opt in select_loc.locator("option").all() if opt.inner_text().strip()]
+            ans, _ = self.solver.solve(question_text, "select", options)
+            if ans:
+                select_loc.select_option(label=ans)
+                return True
+            self.db.log_unknown_question("indeed", company, title, job_url, question_text, "select", options)
+            return self._maybe_prompt_unknown(question_text, "select", options, lambda v: select_loc.select_option(label=v))
+
+        if radio_locs.count() > 0:
+            opt_labels = []
+            for idx in range(radio_locs.count()):
+                lbl = block.locator("label").nth(idx).inner_text().strip() if idx < block.locator("label").count() else ""
+                if lbl:
+                    opt_labels.append(lbl)
+            ans, _ = self.solver.solve(question_text, "radio", opt_labels)
+            if ans:
+                for idx, lbl in enumerate(opt_labels):
+                    if lbl.lower() == ans.lower():
+                        radio_locs.nth(idx).check()
+                        return True
+            self.db.log_unknown_question("indeed", company, title, job_url, question_text, "radio", opt_labels)
+            return self._maybe_prompt_unknown(
+                question_text,
+                "radio",
+                opt_labels,
+                lambda v: radio_locs.nth(opt_labels.index(v)).check() if v in opt_labels else None,
+            )
+
+        if text_loc.count() > 0:
+            if text_loc.input_value().strip():
+                return True
+            itype = (text_loc.get_attribute("type") or "text").lower()
+            ans, _ = self.solver.solve(question_text, "number" if itype == "number" else "text", None)
+            if ans is not None:
+                text_loc.fill(ans)
+                return True
+            self.db.log_unknown_question("indeed", company, title, job_url, question_text, itype, [])
+            return self._maybe_prompt_unknown(question_text, itype, [], lambda v: text_loc.fill(v))
+
+        return True
+
+    def _maybe_prompt_unknown(self, question: str, ftype: str, options: List[str], apply_fn) -> bool:
+        if not self.pause_on_unknown:
+            return False
+        print(f"\n[?] Unknown Screening Question ({ftype}): {question}")
+        if options:
+            print(f"    Options: {options}")
+        user_val = input("    Enter answer (or leave blank to skip job): ").strip()
+        if not user_val:
+            return False
+        self.db.cache_answer(question, user_val, ftype, source="human")
+        apply_fn(user_val)
+        return True
+
+    def _walk_smartapply_flow(
+        self,
+        apply_page,
+        company: str,
+        title: str,
+        job_url: str,
+        tailored_pdf: str,
+    ) -> str:
+        """Step through SmartApply modules deterministically and return final status."""
+        uploaded_custom = False
+
+        for _ in range(14):
+            human_pause(900, 1500)
+            curr_url = apply_page.url.lower()
+
+            if "post-apply" in curr_url or apply_page.locator("h1:has-text('application has been submitted')").count() > 0:
+                return "SUBMITTED"
+
+            # Resume module check
+            if "resume" in curr_url or apply_page.locator("input[type='file']").count() > 0:
+                if not uploaded_custom:
+                    if self._handle_resume_step(apply_page, tailored_pdf):
+                        uploaded_custom = True
+
+            # Questions module check
+            if "questions" in curr_url or apply_page.locator(".ia-Questions-item").count() > 0:
+                blocks = apply_page.locator(".ia-Questions-item")
+                for i in range(blocks.count()):
+                    if not self._solve_question_block(blocks.nth(i), company, title, job_url):
+                        return "NEEDS_REVIEW"
+
+            # Review module -> Final submit & Human CAPTCHA Gate
+            submit_btn = apply_page.locator("button:has-text('Submit your application')").first
+            if submit_btn.count() > 0 and submit_btn.is_visible():
+                if self._has_captcha(apply_page) or not submit_btn.is_enabled():
+                    resolved = self._wait_for_human_captcha(apply_page, company, title)
+                    if not resolved:
+                        return "NEEDS_CAPTCHA"
+                    if "post-apply" in apply_page.url.lower():
+                        return "SUBMITTED"
+                submit_btn.click()
+                human_pause(1500, 2500)
+                if "post-apply" in apply_page.url.lower() or apply_page.locator("text=application has been submitted").count() > 0:
+                    return "SUBMITTED"
+                if self._has_captcha(apply_page):
+                    return "SUBMITTED" if self._wait_for_human_captcha(apply_page, company, title) else "NEEDS_CAPTCHA"
+                continue
+
+            # Continue button across contact / resume / question pages
+            cont_btn = apply_page.locator("button:has-text('Continue'), button:has-text('Review your application')").first
+            if cont_btn.count() > 0 and cont_btn.is_visible() and cont_btn.is_enabled():
+                cont_btn.click()
+                continue
+
+            break
+
+        return "FAILED"
+
+    def run_batch(
+        self,
+        ctx,
+        query: str,
+        location: str = "India",
+        track: str = "auto",
+        limit: int = 5,
+    ) -> List[Dict[str, Any]]:
+        """Execute up to `limit` non-duplicate applications for a search query."""
+        page = ctx.pages[0] if ctx.pages else ctx.new_page()
+        search_url = self.build_search_url(query=query, location=location, easily_apply=True)
+        page.goto(search_url, wait_until="domcontentloaded", timeout=30_000)
+        human_pause(1500, 2500)
+
+        results: List[Dict[str, Any]] = []
+        cards = page.locator("div.job_seen_beacon")
+        card_count = cards.count()
+
+        for idx in range(card_count):
+            if len([r for r in results if r["status"] in ("SUBMITTED", "DRY_RUN")]) >= limit:
+                break
+
+            card = cards.nth(idx)
+            card.scroll_into_view_if_needed()
+            card.click()
+            human_pause(1000, 1800)
+
+            meta = self._extract_active_pane(page)
+            title, company, jd_text, job_url = meta["title"], meta["company"], meta["jd_text"], meta["job_url"]
+            if not title or not jd_text:
+                continue
+
+            is_dup, reason = self.db.is_duplicate(job_url, company, title)
+            if is_dup:
+                print(f"[-] Skip duplicate: {company} — {title} ({reason})")
+                continue
+
+            # Compile custom JD-tailored 1-page PDF at zero LLM tokens
+            compiled = tailor_resume_for_jd(jd_text=jd_text, track=track, role=title, company=company)
+            if compiled["match_score"] < self.min_score:
+                self.db.record_application(
+                    "indeed", company, title, job_url, compiled["track"],
+                    compiled["match_score"], compiled["pdf_path"], "SKIPPED_LOW_FIT",
+                    f"Score {compiled['match_score']}% < {self.min_score}%",
+                )
+                print(f"[-] Skip low fit ({compiled['match_score']}%): {company} — {title}")
+                continue
+
+            apply_btn = page.locator("button#indeedApplyButton, button:has-text('Apply now'):visible").first
+            external_btn = page.locator("button:has-text('Apply on company site')").first
+            if external_btn.count() > 0 and external_btn.is_visible() and apply_btn.count() == 0:
+                self.db.record_application(
+                    "indeed", company, title, job_url, compiled["track"],
+                    compiled["match_score"], compiled["pdf_path"], "EXTERNAL_ATS",
+                    "Redirects to external ATS",
+                )
+                continue
+
+            if self.dry_run:
+                self.db.record_application(
+                    "indeed", company, title, job_url, compiled["track"],
+                    compiled["match_score"], compiled["pdf_path"], "DRY_RUN",
+                    f"Matched: {', '.join(compiled['matched_keywords'][:6])}",
+                )
+                results.append({"company": company, "title": title, **compiled, "status": "DRY_RUN"})
+                print(f"[+] DRY_RUN [{compiled['track'].upper()} {compiled['match_score']}%]: {company} — {title} -> {compiled['pdf_path']}")
+                continue
+
+            if apply_btn.count() == 0:
+                continue
+
+            # Click Easily Apply (may open new tab or navigate same tab)
+            pages_before = len(ctx.pages)
+            apply_btn.click()
+            human_pause(1400, 2200)
+            target_page = ctx.pages[-1] if len(ctx.pages) > pages_before else page
+
+            status = self._walk_smartapply_flow(target_page, company, title, job_url, compiled["pdf_path"])
+            self.db.record_application(
+                "indeed", company, title, job_url, compiled["track"],
+                compiled["match_score"], compiled["pdf_path"], status,
+            )
+            results.append({"company": company, "title": title, **compiled, "status": status})
+            print(f"[+] {status} [{compiled['track'].upper()} {compiled['match_score']}%]: {company} — {title}")
+
+            if target_page is not page and status == "SUBMITTED":
+                target_page.close()
+
+        return results

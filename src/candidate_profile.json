@@ -1,0 +1,107 @@
+{
+  "identity": {
+    "full_name": "Ritesh Yadav",
+    "first_name": "Ritesh",
+    "last_name": "Yadav",
+    "email": "ratohikumar@gmail.com",
+    "phone": "+91-8434041818",
+    "phone_digits": "8434041818",
+    "country_code": "+91",
+    "city": "Noida",
+    "state": "Uttar Pradesh",
+    "country": "India",
+    "location_full": "Noida, Uttar Pradesh, India",
+    "postal_code": "201301"
+  },
+  "compensation": {
+    "currency": "INR",
+    "current_ctc_lpa": 4,
+    "current_ctc_annual": 400000,
+    "expected_ctc_lpa": 9,
+    "expected_ctc_min_lpa": 8,
+    "expected_ctc_max_lpa": 10,
+    "expected_ctc_annual": 900000
+  },
+  "availability": {
+    "currently_employed": false,
+    "notice_period_served": true,
+    "notice_period_days": 0,
+    "notice_period_label": "Immediate Joiner",
+    "ready_within_hours": 48,
+    "can_join_immediately": true,
+    "shift_flexible": true,
+    "willing_to_relocate": true,
+    "willing_to_commute_ncr": true,
+    "work_modes": ["Remote", "Hybrid", "On-site"]
+  },
+  "experience": {
+    "total_years": 2,
+    "exact_years": 1.75,
+    "current_or_last_company": "Webkul Software Pvt. Ltd.",
+    "current_or_last_title": "Full Stack Web Developer",
+    "domain_years": {
+      "default": 2,
+      "node": 2,
+      "nodejs": 2,
+      "express": 2,
+      "javascript": 2,
+      "typescript": 2,
+      "react": 2,
+      "nextjs": 2,
+      "mern": 2,
+      "mongodb": 2,
+      "mysql": 2,
+      "postgresql": 2,
+      "sql": 2,
+      "php": 2,
+      "laravel": 2,
+      "opencart": 2,
+      "cscart": 2,
+      "cs-cart": 2,
+      "python": 2,
+      "django": 2,
+      "fastapi": 2,
+      "rest": 2,
+      "api": 2,
+      "rabbitmq": 2,
+      "redis": 2,
+      "docker": 1,
+      "aws": 1,
+      "playwright": 1,
+      "openai": 1,
+      "pinecone": 1,
+      "rag": 1,
+      "llm": 1,
+      "git": 2,
+      "html": 2,
+      "css": 2,
+      "tailwind": 2,
+      "redux": 2
+    }
+  },
+  "education": {
+    "highest_degree": "Master of Computer Applications (MCA)",
+    "short_degree": "MCA",
+    "institution": "G.L. Bajaj Institute of Technology & Management",
+    "graduation_year": 2025,
+    "cgpa": "7.4",
+    "percentage": "75"
+  },
+  "work_authorization": {
+    "authorized_india": true,
+    "requires_sponsorship": false
+  },
+  "links": {
+    "linkedin": "https://www.linkedin.com/in/riteshyadav16/",
+    "github": "https://github.com/bhrataRitesh",
+    "leetcode": "https://leetcode.com/u/iamritesh16/",
+    "portfolio": "https://ritesh-yadav16.vercel.app"
+  },
+  "tracks": {
+    "default_resumes": {
+      "mern": "/Users/ritesh/Desktop/Portfolio/resume/Ritesh_Yadav_MERN_Specialist.pdf",
+      "php": "/Users/ritesh/Desktop/Portfolio/resume/Ritesh_Yadav_PHP_Specialist.pdf",
+      "python": "/Users/ritesh/Desktop/Portfolio/resume/Ritesh_Yadav_PYTHON_Specialist.pdf"
+    }
+  }
+}

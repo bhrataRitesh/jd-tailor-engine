@@ -1,5 +1,11 @@
 output/*.pdf
 output/*.html
+output/**/*.pdf
+output/**/*.html
+data/*.db
+data/*.db-*
+.autoapply-chrome-profile/
 __pycache__/
 *.pyc
 .DS_Store
+.pytest_cache/
