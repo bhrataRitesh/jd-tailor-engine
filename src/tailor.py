@@ -21,11 +21,14 @@ TECH_ALIASES = {
     "React.js": ["react.js", "reactjs", "react"],
     "Next.js": ["next.js", "nextjs"],
     "Python 3": ["python", "python3", "python 3"],
+    "Django": ["django"],
+    "Django REST Framework": ["drf", "django rest framework"],
     "FastAPI": ["fastapi", "fast api"],
     "Pydantic": ["pydantic"],
     "AsyncIO": ["asyncio", "async/await"],
     "PHP (8.2+)": ["php"],
     "Laravel 12": ["laravel"],
+    "OpenCart": ["opencart", "open cart"],
     "CS-Cart": ["cs-cart", "cscart"],
     "NestJS": ["nestjs", "nest.js"],
     "Express.js": ["express.js", "expressjs", "express"],
@@ -54,8 +57,8 @@ TECH_ALIASES = {
 }
 
 TRACK_SIGNATURES = {
-    "php": ["php", "laravel", "cs-cart", "cscart", "symfony", "codeigniter", "wordpress", "composer", "eloquent", "cakephp"],
-    "python": ["python", "fastapi", "django", "flask", "asyncio", "pydantic", "celery", "sqlalchemy", "beautifulsoup", "pandas"],
+    "php": ["php", "laravel", "opencart", "cs-cart", "cscart", "symfony", "codeigniter", "wordpress", "composer", "eloquent", "cakephp"],
+    "python": ["python", "django", "fastapi", "drf", "flask", "asyncio", "pydantic", "celery", "sqlalchemy", "beautifulsoup", "pandas"],
     "mern": ["mern", "react", "react.js", "next.js", "nextjs", "node.js", "nodejs", "express", "nestjs", "mongodb", "typescript", "redux"],
 }
 
@@ -186,8 +189,8 @@ def render_resume(vault, track_name: str, jd_keywords, target_role=None, max_web
     # Default flagship skills per track if JD was sparse
     default_top = {
         "mern": ["Node.js", "TypeScript", "React.js", "Next.js", "PostgreSQL/MongoDB"],
-        "php": ["PHP 8.2+", "Laravel 12", "MySQL 8.0", "RabbitMQ", "Redis"],
-        "python": ["Python 3", "FastAPI", "PostgreSQL", "RabbitMQ", "Docker"],
+        "php": ["PHP 8.2+", "Laravel 12", "OpenCart", "CS-Cart", "MySQL 8.0"],
+        "python": ["Python 3", "Django", "FastAPI", "PostgreSQL", "RabbitMQ"],
     }
     top_skills_list = jd_keywords[:5] if len(jd_keywords) >= 3 else default_top[track_name]
     summary = track["summary_template"].replace("{TOP_SKILLS}", ", ".join(top_skills_list))

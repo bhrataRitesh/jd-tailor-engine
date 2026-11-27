@@ -165,16 +165,16 @@
       ]
     },
     "php": {
-      "default_headline": "Software Engineer (PHP, Laravel & MySQL Backend)",
-      "summary_template": "Backend Software Engineer with 1.5+ years of production experience architecting scalable PHP applications, enterprise Laravel REST APIs, and distributed RabbitMQ pipelines using {TOP_SKILLS}. Proven track record cutting 500-product marketplace import latency by ~90% (4–5 min to ~30s), shipping OpenAI + Pinecone RAG chatbots, and locking high-concurrency MySQL workloads.",
+      "default_headline": "Software Engineer (PHP, Laravel, OpenCart & CS-Cart)",
+      "summary_template": "Backend Software Engineer with 1.5+ years of production experience architecting scalable PHP applications across Laravel, OpenCart, and CS-Cart, alongside distributed RabbitMQ pipelines using {TOP_SKILLS}. Proven track record cutting 500-product marketplace import latency by ~90% (4–5 min to ~30s), shipping OpenAI + Pinecone RAG chatbots, and locking high-concurrency MySQL workloads.",
       "skills": [
         {
           "category": "Languages",
           "items": ["PHP (8.2+)", "SQL", "HTML5", "CSS3", "JavaScript (ES6+)"]
         },
         {
-          "category": "Backend & Architecture",
-          "items": ["Laravel 12", "CS-Cart", "RESTful APIs", "MVC Architecture", "SOLID Principles", "GoF Design Patterns (LLD)", "Sanctum RBAC", "Composer"]
+          "category": "Backend & Frameworks",
+          "items": ["Laravel 12", "OpenCart", "CS-Cart", "RESTful APIs", "MVC Architecture", "SOLID Principles", "GoF Design Patterns (LLD)", "Sanctum RBAC", "Composer"]
         },
         {
           "category": "Databases & Queues",
@@ -188,19 +188,24 @@
       "experience": [
         {
           "company": "Webkul Software Pvt. Ltd.",
-          "role": "Software Engineer (PHP & Marketplace Integrations)",
+          "role": "Software Engineer (PHP, Laravel, OpenCart & CS-Cart)",
           "location": "Noida, India",
           "period": "Feb 2025 – Oct 2026",
           "bullets": [
             {
               "always_include": true,
               "text": "Reduced 500-product Amazon marketplace import latency by <strong>~90% (4–5 min to ~30s)</strong> with zero rate-limit throttles by engineering a background <strong>RabbitMQ</strong> queue pipeline with 30-ASIN request batching.",
-              "keywords": ["PHP", "Laravel", "RabbitMQ", "Amazon SP-API", "Performance", "Async", "Batching"]
+              "keywords": ["PHP", "Laravel", "OpenCart", "CS-Cart", "RabbitMQ", "Amazon SP-API", "Performance", "Async"]
             },
             {
               "always_include": true,
               "text": "Engineered an intelligent store support <strong>LLM RAG chatbot</strong> indexing synchronized product & store data into <strong>Pinecone</strong> via <strong>OpenAI Embeddings</strong>, retrieving vector context to generate polished answers via the <strong>OpenAI Chat API</strong>.",
               "keywords": ["OpenAI", "Pinecone", "RAG", "LLM", "Chatbot", "PHP", "AI", "Embeddings", "Integrations"]
+            },
+            {
+              "always_include": true,
+              "text": "Built and maintained production eCommerce modules and marketplace connectors across <strong>Laravel</strong>, <strong>OpenCart</strong>, and <strong>CS-Cart</strong> integrating <strong>Amazon SP-API (REST)</strong>, <strong>eBay Trading API (SOAP/XML)</strong>, and Zoho with proactive OAuth refresh.",
+              "keywords": ["PHP", "Laravel", "OpenCart", "CS-Cart", "REST APIs", "SOAP", "XML", "Amazon SP-API", "eBay"]
             },
             {
               "text": "Eliminated catalog variation synchronization race conditions and guaranteed parent-child SKU integrity by architecting a <strong>3-queue RabbitMQ topology</strong> separating extraction, parent creation, and variation linking.",
@@ -209,10 +214,6 @@
             {
               "text": "Relieved <strong>MySQL</strong> database connection pool exhaustion and achieved <strong>100% catalog sync reliability</strong> with sub-100ms storefront responses by shifting synchronous verification queries to async workers backed by <strong>Redis</strong>.",
               "keywords": ["MySQL", "Redis", "PHP", "Laravel", "Database", "Optimization", "SQL"]
-            },
-            {
-              "text": "Built and maintained resilient PHP marketplace connectors for <strong>Amazon SP-API (REST)</strong>, <strong>eBay Trading API (SOAP/XML)</strong>, and Zoho featuring proactive OAuth token refresh middleware and defensive XML/JSON parsers.",
-              "keywords": ["PHP", "REST APIs", "SOAP", "XML", "Amazon SP-API", "eBay", "Integrations"]
             },
             {
               "text": "Protected live checkout API latencies during twice-daily bulk inventory synchronization by isolating long-running cron imports onto scheduled <strong>RabbitMQ</strong> background consumers.",
@@ -255,8 +256,8 @@
       ]
     },
     "python": {
-      "default_headline": "Software Engineer (Python, FastAPI & AI/Distributed Backend)",
-      "summary_template": "Backend Software Engineer with 1.5+ years of production experience designing high-throughput APIs, OpenAI + Pinecone RAG pipelines, and distributed RabbitMQ workflows using {TOP_SKILLS}. Proven impact reducing 500-product bulk sync latency by ~90% (4–5 min to ~30s), eliminating SQL connection bottlenecks, and deploying Dockerized AWS workloads.",
+      "default_headline": "Software Engineer (Python, Django, FastAPI & AI Backend)",
+      "summary_template": "Backend Software Engineer with 1.5+ years of production experience designing high-throughput APIs, Django & FastAPI services, OpenAI + Pinecone RAG pipelines, and distributed RabbitMQ workflows using {TOP_SKILLS}. Proven impact reducing 500-product bulk sync latency by ~90% (4–5 min to ~30s), eliminating SQL bottlenecks, and deploying Dockerized AWS workloads.",
       "skills": [
         {
           "category": "Languages",
@@ -264,7 +265,7 @@
         },
         {
           "category": "Backend, AI & Automation",
-          "items": ["FastAPI", "AsyncIO", "OpenAI API (Chat & Embeddings)", "RAG Architecture", "Pydantic", "Playwright", "BeautifulSoup", "RESTful APIs"]
+          "items": ["Django", "Django REST Framework", "FastAPI", "AsyncIO", "OpenAI API (Chat & Embeddings)", "RAG Architecture", "Pydantic", "Playwright", "BeautifulSoup", "RESTful APIs"]
         },
         {
           "category": "Databases & Vector Stores",
