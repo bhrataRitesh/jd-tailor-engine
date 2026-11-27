@@ -1,39 +1,33 @@
 # JD-Tailor Engine 🎯
 
-An autonomous ATS resume compiler modeled on the **latest 2025–2026 Big Tech / FAANG SWE resume format** (*The Pragmatic Engineer*, *Tech Interview Handbook*, and `r/EngineeringResumes`).
+An autonomous ATS resume compiler modeled on the **latest 2025–2026 Big Tech / FAANG SWE resume format** (*The Pragmatic Engineer*, *Tech Interview Handbook*, and `r/EngineeringResumes`), featuring **Dedicated Single-Track Specialist Mode** across **MERN**, **PHP**, and **Python**.
 
 ---
 
-## Why This Matches Top 2025–2026 FAANG Standards
-1. **Experienced SWE Section Order**: `Header` → `Summary` → `Technical Skills` → `Work Experience` → `Selected Projects` → `Education (MCA Only)`. (Education stays at the bottom for engineers with 1.5+ years of production experience).
-2. **Strict Single-Column Typography**: Crisp sans-serif (`Helvetica Neue` / `Arial`), zero nested tables or multi-column sidebars that break **Ashby**, **Greenhouse**, **Lever**, and **Workday** ATS parsers.
-3. **Google X-Y-Z & CAR Bullets**: Every point quantifies impact (`~90% import latency cut`, `sub-50ms API latency`, `100% sync reliability`).
-4. **Dynamic Per-JD Selection**: Matches keywords against your verified **8-project vault** and **8 Webkul CAR bullets**, re-orders skills so JD matches appear first, selects the top-matching projects (e.g., *Laravel Escrow API* for PHP JDs vs *Shramik v2 + ModCart + EduYug* for MERN/TypeScript JDs), and verifies **1-page PDF compliance** automatically.
+## Why Single-Track Specialist Mode?
+Recruiters and ATS screeners reject "jack-of-all-trades" resumes that list unrelated stacks side by side. `jd-tailor-engine` automatically detects the target track (`mern`, `php`, or `python`) from any Job Description (or accepts `--track`) and builds a **100% ecosystem-isolated resume**:
+- **`mern` Track**: Strictly `TypeScript`, `Node.js`, `Express.js`, `NestJS`, `React.js`, `Next.js`, `MongoDB`, `PostgreSQL`, `Redis`, `RabbitMQ`, `BullMQ` (Zero PHP/Python clutter). Projects: *Shramik v2*, *EduYug*, *ModCart*, *Acquisitions*, *Microservices*.
+- **`php` Track**: Strictly `PHP 8.2+`, `Laravel 12`, `CS-Cart`, `MySQL 8.0`, `RabbitMQ`, `Redis`, `SOLID & 8 GoF Patterns`, `Amazon SP-API`, `eBay SOAP/XML`, `Razorpay` (Zero MERN/Python clutter). Projects: *Laravel Marketplace Escrow API*, *CS-Cart Razorpay Payment Gateway*.
+- **`python` Track**: Strictly `Python 3`, `FastAPI`, `AsyncIO`, `PostgreSQL`, `Redis`, `RabbitMQ`, `Playwright`, `Docker`, `AWS` (Zero PHP/MERN clutter). Projects: *JobSearch (Python ATS Scraper)*, *JD-Tailor Engine*.
 
 ---
 
 ## Usage
 
-### Generate for a MERN / TypeScript Role
+### 1. Auto-Detect Track Directly From JD
 ```bash
 python3 src/tailor.py \
-  --role "Full Stack Engineer (MERN & TypeScript)" \
-  --jd "Seeking Full Stack Engineer with TypeScript, React.js, Next.js, Node.js, MongoDB, and Redis." \
-  --output "Ritesh_Yadav_MERN.pdf"
+  --jd "Hiring Laravel Backend Developer experienced in PHP 8, MySQL row locking, REST APIs, and Razorpay."
 ```
 
-### Generate for a Python / Backend Role
+### 2. Force Specific Dedicated Track (`mern` | `php` | `python`)
 ```bash
-python3 src/tailor.py \
-  --role "Backend Software Engineer (Python & Distributed Systems)" \
-  --jd "Hiring Backend Engineer experienced in Python, FastAPI, RabbitMQ, PostgreSQL, Docker, and AWS microservices." \
-  --output "Ritesh_Yadav_Backend.pdf"
-```
+# MERN / Full-Stack Track
+python3 src/tailor.py --track mern --jd "TypeScript, Next.js, Node.js, MongoDB, Redis"
 
-### Generate for a PHP / Laravel Role
-```bash
-python3 src/tailor.py \
-  --role "Backend Engineer (PHP & Laravel)" \
-  --jd "Looking for PHP Laravel Developer with MySQL locking, REST APIs, Razorpay webhooks, and SOLID design patterns." \
-  --output "Ritesh_Yadav_PHP.pdf"
+# PHP / Laravel Track
+python3 src/tailor.py --track php --jd "PHP 8, Laravel, MySQL, REST APIs, RabbitMQ"
+
+# Python / FastAPI Track
+python3 src/tailor.py --track python --jd "Python 3, FastAPI, PostgreSQL, RabbitMQ, Docker, AWS"
 ```

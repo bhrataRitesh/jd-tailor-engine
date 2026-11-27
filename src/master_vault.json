@@ -1,12 +1,10 @@
 {
   "basics": {
     "name": "Ritesh Yadav",
-    "default_headline": "Software Engineer (Backend & Full-Stack)",
     "email": "ratohikumar@gmail.com",
     "phone": "+91-8434041818",
     "location": "Noida, UP, India",
     "availability": "Immediate Joiner (0 Days Notice)",
-    "base_summary": "Software Engineer with 1.5+ years of production experience building high-throughput backend systems, REST APIs, and distributed pipelines using {TOP_SKILLS}. Proven impact cutting 500-product sync latency by ~90% (4–5 min to ~30s), eliminating DB pool bottlenecks, and shipping cloud-native deployments on AWS.",
     "links": {
       "linkedin": "https://www.linkedin.com/in/riteshyadav16/",
       "github": "https://github.com/bhrataRitesh",
@@ -15,191 +13,6 @@
     },
     "leetcode_note": "LeetCode (123+ C++)"
   },
-  "skills": [
-    {
-      "category": "Languages",
-      "items": ["TypeScript", "JavaScript (ES6+)", "Python", "PHP", "SQL", "C++"]
-    },
-    {
-      "category": "Backend & Frameworks",
-      "items": ["Node.js", "Express.js", "NestJS", "FastAPI", "Laravel", "REST APIs", "Microservices", "System Design & LLD"]
-    },
-    {
-      "category": "Frontend",
-      "items": ["React.js", "Next.js", "Redux Toolkit", "Tailwind CSS", "HTML5", "CSS3"]
-    },
-    {
-      "category": "Databases & Queues",
-      "items": ["PostgreSQL (pgvector)", "MongoDB", "MySQL", "Redis", "RabbitMQ", "BullMQ", "Drizzle ORM"]
-    },
-    {
-      "category": "Cloud, QA & Integrations",
-      "items": ["AWS (EC2, IAM)", "Docker", "PM2", "GitLab CI/CD", "GitHub Actions", "Playwright", "Jest", "Amazon SP-API", "eBay API", "Stripe", "Razorpay"]
-    }
-  ],
-  "experience": [
-    {
-      "company": "Webkul Software Pvt. Ltd.",
-      "role": "Software Engineer",
-      "location": "Noida, India",
-      "period": "Feb 2025 – Oct 2026",
-      "bullets": [
-        {
-          "id": "webkul_latency",
-          "always_include": true,
-          "text": "Reduced 500-product Amazon import latency by <strong>~90% (4–5 min to ~30s)</strong> with zero rate-limit throttles by engineering an asynchronous <strong>RabbitMQ</strong> pipeline with request batching up to 30 ASINs per call.",
-          "keywords": ["RabbitMQ", "Node.js", "Backend", "Performance", "Async", "Batching", "Microservices", "Scalability", "REST"]
-        },
-        {
-          "id": "webkul_3queue",
-          "text": "Eliminated variation sync race conditions and ensured atomic parent-child SKU consistency by architecting a decoupled <strong>3-queue RabbitMQ workflow</strong> separating extraction, parent creation, and variation linking.",
-          "keywords": ["RabbitMQ", "Architecture", "Microservices", "Queues", "Distributed Systems", "Backend"]
-        },
-        {
-          "id": "webkul_db_pool",
-          "text": "Eliminated database connection pool exhaustion and achieved <strong>100% catalog sync reliability</strong> with sub-100ms store API responses by offloading blocking checks to async workers paired with <strong>Redis</strong> caching.",
-          "keywords": ["PostgreSQL", "MySQL", "Redis", "Database", "Performance", "Concurrency", "ORM", "SQL", "Optimization"]
-        },
-        {
-          "id": "webkul_integrations",
-          "text": "Prevented multi-channel sync downtime by engineering resilient connectors for <strong>Amazon SP-API</strong>, <strong>eBay Trading API (SOAP/XML)</strong>, and Zoho with proactive OAuth refresh middleware and defensive schema normalizers.",
-          "keywords": ["Amazon SP-API", "eBay", "SOAP", "XML", "REST API", "PHP", "Node.js", "TypeScript", "Integrations", "Webhooks"]
-        },
-        {
-          "id": "webkul_pm2_debug",
-          "text": "Resolved high-severity live production incidents across client clusters by profiling <strong>PM2</strong> telemetry and queue heartbeat logs to pinpoint locking queries and patch bottlenecks rapidly.",
-          "keywords": ["PM2", "Debugging", "Root Cause Analysis", "Linux", "Production", "Monitoring", "Node.js"]
-        },
-        {
-          "id": "webkul_aws_cicd",
-          "text": "Standardized zero-drift live releases by provisioning <strong>AWS EC2</strong> instances with least-privilege <strong>IAM</strong> roles, containerizing services with <strong>Docker</strong>, and automating <strong>GitLab CI/CD</strong> deployment workflows.",
-          "keywords": ["AWS", "EC2", "IAM", "Docker", "CI/CD", "GitLab", "Linux", "DevOps", "Deployment"]
-        },
-        {
-          "id": "webkul_playwright",
-          "text": "Prevented pre-production regressions and API schema drift across multi-role workflows by authoring automated <strong>Playwright</strong> E2E & API test suites inside CI pipelines alongside structured peer code reviews.",
-          "keywords": ["Playwright", "Testing", "Jest", "QA", "TypeScript", "CI/CD", "Automation", "React"]
-        },
-        {
-          "id": "webkul_cron_bg",
-          "text": "Protected peak store transaction throughput during twice-daily marketplace bulk updates by isolating heavy catalog ingestion onto scheduled <strong>RabbitMQ</strong> background consumers.",
-          "keywords": ["RabbitMQ", "Background Jobs", "Queues", "Scalability", "Performance"]
-        }
-      ]
-    },
-    {
-      "company": "Refresh Infratech Pvt. Ltd.",
-      "role": "Software Developer (Part-Time)",
-      "location": "India",
-      "period": "Oct 2022 – Apr 2023",
-      "bullets": [
-        {
-          "id": "refresh_qr",
-          "always_include": true,
-          "text": "Replaced manual paper menus by shipping a full-stack QR digital dining platform using <strong>Node.js</strong>, <strong>Express.js</strong>, and <strong>MongoDB</strong> with zero-login guest checkout and <strong>Stripe</strong> webhook payment reconciliation.",
-          "keywords": ["Node.js", "Express.js", "MongoDB", "Stripe", "JavaScript", "Full Stack", "MERN", "REST API"]
-        }
-      ]
-    }
-  ],
-  "projects": [
-    {
-      "name": "EduYug — Intelligent Course Management Platform",
-      "period": "2025",
-      "github": "https://github.com/bhrataRitesh/eduyug",
-      "live": "",
-      "tech": "NestJS, Next.js, TypeScript, PostgreSQL (pgvector), BullMQ, Redis",
-      "keywords": ["NestJS", "Next.js", "TypeScript", "Node.js", "PostgreSQL", "pgvector", "Redis", "BullMQ", "Razorpay", "Docker", "AI", "RAG", "Backend", "Full Stack"],
-      "bullets": [
-        "Decoupled monolithic course and billing domains using modular <strong>NestJS</strong> and <strong>PostgreSQL</strong> services with strict SOLID boundaries.",
-        "Kept API response latency under <strong>50ms</strong> during heavy media operations by offloading background tasks to <strong>BullMQ & Redis</strong> workers, paired with <strong>pgvector</strong> semantic search and Razorpay webhooks."
-      ]
-    },
-    {
-      "name": "Shramik v2 — Real-Time Labor Marketplace",
-      "period": "2024 – 2025",
-      "github": "https://github.com/bhrataRitesh/shramik",
-      "live": "https://shramik-two.vercel.app",
-      "tech": "Next.js, React.js, TypeScript, MongoDB, Razorpay, Zod, JWT",
-      "keywords": ["Next.js", "React", "TypeScript", "MongoDB", "MERN", "Node.js", "Frontend", "Full Stack", "Tailwind", "JWT", "Zod", "Razorpay"],
-      "bullets": [
-        "Built multi-role portals (Workers, Employers, Admins) with real-time job broadcasting using <strong>Next.js</strong>, <strong>React</strong>, <strong>TypeScript</strong>, and stateless JWT/OTP auth with Zod validation.",
-        "Engineered transactional escrow payout workflows and double-entry ledger state tracking via Razorpay webhooks."
-      ]
-    },
-    {
-      "name": "Laravel Marketplace — Multi-Vendor Escrow & Concurrency API",
-      "period": "2026",
-      "github": "https://github.com/bhrataRitesh/laravel-marketplace-escrow-api",
-      "live": "",
-      "tech": "PHP 8.2+, Laravel 12, MySQL 8.0, Sanctum RBAC",
-      "keywords": ["PHP", "Laravel", "MySQL", "REST API", "Backend", "SQL", "Concurrency", "Webhooks", "Security"],
-      "bullets": [
-        "Prevented inventory overselling and database deadlocks under concurrent checkouts using deterministic <strong>SELECT ... FOR UPDATE</strong> row-level locking in <strong>Laravel 12</strong> and <strong>MySQL 8.0</strong>.",
-        "Implemented automated double-entry escrow settlement splits, Sanctum RBAC, and timing-safe HMAC-SHA256 webhooks with Scramble OpenAPI documentation."
-      ]
-    },
-    {
-      "name": "CS-Cart Razorpay Payment Gateway (SOLID & GoF LLD)",
-      "period": "2026",
-      "github": "https://github.com/bhrataRitesh/cscart-razorpay-payment-gateway",
-      "live": "",
-      "tech": "PHP, MySQL, Razorpay API, SOLID & 8 GoF Patterns, HMAC-SHA256",
-      "keywords": ["PHP", "MySQL", "Razorpay", "Payment", "SOLID", "Design Patterns", "LLD", "Webhooks", "Backend"],
-      "bullets": [
-        "Engineered a zero-core-overwrite enterprise CS-Cart Razorpay add-on in PSR-4 <strong>PHP</strong> leveraging <strong>8 GoF design patterns</strong>, a fluent SQL QueryBuilder, and strict SOLID principles.",
-        "Secured payment callbacks via timing-safe <strong>hash_equals()</strong> HMAC-SHA256 verification and idempotent async webhooks supporting UPI, Cards, and NetBanking."
-      ]
-    },
-    {
-      "name": "ModCart — Multi-Vendor eCommerce Monorepo",
-      "period": "2026",
-      "github": "https://github.com/bhrataRitesh/modcart",
-      "live": "",
-      "tech": "TypeScript, Node.js, Turborepo, pnpm Workspaces, Docker Compose",
-      "keywords": ["TypeScript", "Node.js", "Monorepo", "Turborepo", "Docker", "MERN", "Full Stack", "React", "Next.js"],
-      "bullets": [
-        "Structured a scalable <strong>Turborepo + pnpm</strong> monorepo decoupling Storefront, Vendor Panel, and Admin Panel apps with shared strongly-typed <strong>@modcart/db</strong> packages.",
-        "Standardized reproducible local and staging orchestration across all workspaces via Docker Compose."
-      ]
-    },
-    {
-      "name": "Acquisitions — Production Express 5 & Drizzle API",
-      "period": "2025",
-      "github": "https://github.com/bhrataRitesh/acquisitions",
-      "live": "",
-      "tech": "Node.js, Express 5, Neon PostgreSQL, Drizzle ORM, Zod, Arcjet, Jest, Docker",
-      "keywords": ["Node.js", "Express", "PostgreSQL", "Drizzle ORM", "Zod", "Jest", "Docker", "TypeScript", "REST API", "Backend", "MERN"],
-      "bullets": [
-        "Engineered a security-hardened <strong>Express 5</strong> + <strong>Drizzle ORM</strong> + <strong>Neon PostgreSQL</strong> REST API featuring Zod runtime validation, Arcjet bot/rate-limit defense, and JWT authentication.",
-        "Enforced container parity and automated quality verification using Docker CI/CD alongside Jest + Supertest integration test suites."
-      ]
-    },
-    {
-      "name": "Event-Driven Microservices (RabbitMQ + Docker)",
-      "period": "2025",
-      "github": "https://github.com/bhrataRitesh/microservices",
-      "live": "",
-      "tech": "Node.js, Express.js, RabbitMQ (AMQP), MongoDB, Docker Compose",
-      "keywords": ["Node.js", "Express", "RabbitMQ", "Microservices", "MongoDB", "Docker", "Backend", "System Design"],
-      "bullets": [
-        "Decoupled task mutations from downstream notification alerts by architecting three isolated containerized services (User, Task, Notification) communicating over <strong>RabbitMQ AMQP</strong> queues.",
-        "Provisioned isolated MongoDB persistence per service with single-command Docker Compose orchestration."
-      ]
-    },
-    {
-      "name": "JobSearch — City-Based ATS Scraper & Aggregator",
-      "period": "2026",
-      "github": "https://github.com/bhrataRitesh/jobsearch",
-      "live": "",
-      "tech": "Python, Playwright, BeautifulSoup, Greenhouse / Lever / Workday APIs",
-      "keywords": ["Python", "FastAPI", "Playwright", "Scraper", "Automation", "APIs", "Backend", "REST APIs"],
-      "bullets": [
-        "Built a modular phase-based <strong>Python</strong> CLI aggregator discovering target software companies via Google Places and Clutch before querying Greenhouse, Lever, and Workday ATS APIs.",
-        "Implemented headless <strong>Playwright</strong> browser fallbacks and deduplicated data pipelines outputting clean job feeds."
-      ]
-    }
-  ],
   "education": [
     {
       "institution": "G.L. Bajaj Institute of Technology & Management",
@@ -208,5 +21,323 @@
       "period": "Oct 2023 – Jun 2025",
       "score": "7.4 CGPA (75%)"
     }
-  ]
+  ],
+  "tracks": {
+    "mern": {
+      "default_headline": "Full-Stack Software Engineer (MERN, TypeScript & Node.js)",
+      "summary_template": "Software Engineer with 1.5+ years of production experience building high-throughput backend systems, RAG LLM chatbots, and full-stack apps using {TOP_SKILLS}. Proven impact reducing 500-product sync latency by ~90% (4–5 min to ~30s) via RabbitMQ, eliminating DB bottlenecks, and shipping containerized AWS workloads.",
+      "skills": [
+        {
+          "category": "Languages",
+          "items": ["TypeScript", "JavaScript (ES6+)", "SQL", "HTML5", "CSS3", "C++"]
+        },
+        {
+          "category": "Backend & AI",
+          "items": ["Node.js", "Express.js", "NestJS", "REST APIs", "Microservices", "OpenAI API (Chat & Embeddings)", "Pinecone (RAG)", "System Design & LLD"]
+        },
+        {
+          "category": "Frontend Development",
+          "items": ["React.js", "Next.js", "Redux Toolkit", "Tailwind CSS", "Zod", "JWT Auth"]
+        },
+        {
+          "category": "Databases & Queues",
+          "items": ["MongoDB", "PostgreSQL (pgvector)", "Redis", "RabbitMQ", "BullMQ", "Drizzle ORM"]
+        },
+        {
+          "category": "Cloud, QA & Integrations",
+          "items": ["AWS (EC2, IAM)", "Docker", "PM2", "GitLab CI/CD", "Playwright", "Jest & Supertest", "Stripe", "Razorpay", "Amazon SP-API"]
+        }
+      ],
+      "experience": [
+        {
+          "company": "Webkul Software Pvt. Ltd.",
+          "role": "Software Engineer (Node.js & Full-Stack Systems)",
+          "location": "Noida, India",
+          "period": "Feb 2025 – Oct 2026",
+          "bullets": [
+            {
+              "always_include": true,
+              "text": "Reduced 500-product Amazon import latency by <strong>~90% (4–5 min to ~30s)</strong> with zero rate-limit throttles by engineering an asynchronous <strong>Node.js + RabbitMQ</strong> processing pipeline batching up to 30 ASINs per call.",
+              "keywords": ["Node.js", "RabbitMQ", "Async", "Batching", "Performance", "Microservices", "REST"]
+            },
+            {
+              "always_include": true,
+              "text": "Engineered an AI customer support <strong>LLM RAG chatbot</strong> indexing synchronized product & store data into <strong>Pinecone</strong> using <strong>OpenAI Embeddings</strong>, generating grounded replies via the <strong>OpenAI Chat API</strong>.",
+              "keywords": ["OpenAI", "Pinecone", "RAG", "LLM", "Chatbot", "AI", "Embeddings", "Node.js", "Vector DB"]
+            },
+            {
+              "text": "Eliminated catalog variation race conditions and ensured atomic parent-child consistency by designing a decoupled <strong>3-queue RabbitMQ workflow</strong> separating extraction, parent creation, and variation linking.",
+              "keywords": ["RabbitMQ", "Microservices", "Architecture", "Queues", "Node.js", "Distributed"]
+            },
+            {
+              "text": "Eliminated database connection pool exhaustion and achieved <strong>100% sync reliability</strong> with sub-100ms API response times by moving blocking ORM checks onto async workers paired with <strong>Redis</strong> caching.",
+              "keywords": ["PostgreSQL", "Redis", "Database", "Concurrency", "ORM", "Performance", "Node.js"]
+            },
+            {
+              "text": "Prevented multi-channel sync failures by building resilient API connectors for <strong>Amazon SP-API</strong>, <strong>eBay Trading API</strong>, and Zoho featuring pre-expiry OAuth refresh middleware and schema normalizers.",
+              "keywords": ["TypeScript", "Node.js", "REST API", "Amazon SP-API", "Integrations", "Webhooks"]
+            },
+            {
+              "text": "Prevented pre-production regressions and API schema drift by authoring automated <strong>Playwright</strong> E2E & API suites inside <strong>GitLab CI/CD</strong> pipelines and deploying containerized services on <strong>AWS EC2 (IAM)</strong> & <strong>Docker</strong>.",
+              "keywords": ["Playwright", "Testing", "Jest", "TypeScript", "React.js", "AWS", "Docker", "CI/CD"]
+            },
+            {
+              "text": "Diagnosed and patched live client performance bottlenecks rapidly by profiling <strong>PM2</strong> event-loop telemetry and memory footprints to isolate locking database queries.",
+              "keywords": ["PM2", "Node.js", "Debugging", "Production", "Linux", "Performance"]
+            }
+          ]
+        },
+        {
+          "company": "Refresh Infratech Pvt. Ltd.",
+          "role": "Full-Stack Developer (Part-Time — Node.js / Express)",
+          "location": "India",
+          "period": "Oct 2022 – Apr 2023",
+          "bullets": [
+            {
+              "always_include": true,
+              "text": "Replaced manual paper menus by building a full-stack QR digital ordering platform in <strong>Node.js</strong>, <strong>Express.js</strong>, and <strong>MongoDB</strong> featuring table-side guest checkout and <strong>Stripe</strong> payment reconciliation.",
+              "keywords": ["Node.js", "Express.js", "MongoDB", "Stripe", "JavaScript", "MERN", "Full Stack"]
+            }
+          ]
+        }
+      ],
+      "projects": [
+        {
+          "name": "Shramik v2 — Real-Time Labor Marketplace",
+          "period": "2024 – 2025",
+          "github": "https://github.com/bhrataRitesh/shramik",
+          "live": "https://shramik-two.vercel.app",
+          "tech": "Next.js, React.js, TypeScript, MongoDB, Razorpay, Zod, JWT",
+          "keywords": ["Next.js", "React.js", "TypeScript", "MongoDB", "MERN", "Node.js", "Frontend", "Full Stack", "Tailwind CSS"],
+          "bullets": [
+            "Built multi-role portals (Workers, Employers, Admins) with real-time job broadcasting using <strong>Next.js</strong>, <strong>React</strong>, <strong>TypeScript</strong>, and stateless JWT/OTP auth with Zod runtime validation.",
+            "Engineered transactional escrow payout workflows and double-entry ledger state tracking integrated with Razorpay webhooks."
+          ]
+        },
+        {
+          "name": "EduYug — Intelligent Course Management Platform",
+          "period": "2025",
+          "github": "https://github.com/bhrataRitesh/eduyug",
+          "live": "",
+          "tech": "NestJS, Next.js, TypeScript, PostgreSQL (pgvector), BullMQ, Redis",
+          "keywords": ["NestJS", "Next.js", "TypeScript", "Node.js", "PostgreSQL", "pgvector", "Redis", "BullMQ", "Docker", "MERN"],
+          "bullets": [
+            "Decoupled monolithic course and billing domains using modular <strong>NestJS</strong> and <strong>PostgreSQL</strong> services with strict SOLID boundaries.",
+            "Maintained sub-50ms HTTP API response latency by offloading media workflows to <strong>BullMQ & Redis</strong> queues, alongside <strong>pgvector</strong> semantic search and Razorpay verification."
+          ]
+        },
+        {
+          "name": "ModCart — Multi-Vendor eCommerce Monorepo",
+          "period": "2026",
+          "github": "https://github.com/bhrataRitesh/modcart",
+          "live": "",
+          "tech": "TypeScript, Node.js, Turborepo, pnpm Workspaces, Docker Compose",
+          "keywords": ["TypeScript", "Node.js", "React.js", "Next.js", "MERN", "Docker", "Monorepo"],
+          "bullets": [
+            "Architected a <strong>Turborepo + pnpm</strong> TypeScript monorepo separating Storefront, Vendor Panel, and Admin Panel apps backed by shared typed <strong>@modcart/db</strong> packages.",
+            "Standardized single-command containerized development and deployment workflows across workspaces using Docker Compose."
+          ]
+        },
+        {
+          "name": "Acquisitions — Production Express 5 & Drizzle API",
+          "period": "2025",
+          "github": "https://github.com/bhrataRitesh/acquisitions",
+          "live": "",
+          "tech": "Node.js, Express 5, Neon PostgreSQL, Drizzle ORM, Zod, Arcjet, Jest, Docker",
+          "keywords": ["Node.js", "Express.js", "PostgreSQL", "Drizzle ORM", "Jest", "Docker", "REST APIs", "MERN"],
+          "bullets": [
+            "Hardened an <strong>Express 5</strong> + <strong>Drizzle ORM</strong> + <strong>Neon PostgreSQL</strong> REST API with Zod schema enforcement, Arcjet rate-limit/bot defense, and JWT auth.",
+            "Automated CI quality gates with Jest + Supertest integration suites and Docker container parity."
+          ]
+        },
+        {
+          "name": "Event-Driven Microservices (RabbitMQ + Docker)",
+          "period": "2025",
+          "github": "https://github.com/bhrataRitesh/microservices",
+          "live": "",
+          "tech": "Node.js, Express.js, RabbitMQ (AMQP), MongoDB, Docker Compose",
+          "keywords": ["Node.js", "Express.js", "RabbitMQ", "MongoDB", "Microservices", "Docker", "MERN"],
+          "bullets": [
+            "Decoupled task mutations from downstream notification delivery by building three independent containerized <strong>Node.js + MongoDB</strong> services over <strong>RabbitMQ AMQP</strong> queues.",
+            "Implemented isolated service persistence and automated local orchestration with Docker Compose."
+          ]
+        }
+      ]
+    },
+    "php": {
+      "default_headline": "Software Engineer (PHP, Laravel & MySQL Backend)",
+      "summary_template": "Backend Software Engineer with 1.5+ years of production experience architecting scalable PHP applications, enterprise Laravel REST APIs, and distributed RabbitMQ pipelines using {TOP_SKILLS}. Proven track record cutting 500-product marketplace import latency by ~90% (4–5 min to ~30s), shipping OpenAI + Pinecone RAG chatbots, and locking high-concurrency MySQL workloads.",
+      "skills": [
+        {
+          "category": "Languages",
+          "items": ["PHP (8.2+)", "SQL", "HTML5", "CSS3", "JavaScript (ES6+)"]
+        },
+        {
+          "category": "Backend & Architecture",
+          "items": ["Laravel 12", "CS-Cart", "RESTful APIs", "MVC Architecture", "SOLID Principles", "GoF Design Patterns (LLD)", "Sanctum RBAC", "Composer"]
+        },
+        {
+          "category": "Databases & Queues",
+          "items": ["MySQL 8.0", "PostgreSQL", "Redis", "RabbitMQ", "Pinecone (Vector DB)", "Eloquent ORM", "Fluent QueryBuilder"]
+        },
+        {
+          "category": "Cloud, AI & Integrations",
+          "items": ["AWS (EC2, IAM)", "Docker", "GitLab CI/CD", "Linux", "OpenAI API (Chat & Embeddings)", "RAG", "Amazon SP-API", "eBay SOAP/XML", "Razorpay", "Stripe"]
+        }
+      ],
+      "experience": [
+        {
+          "company": "Webkul Software Pvt. Ltd.",
+          "role": "Software Engineer (PHP & Marketplace Integrations)",
+          "location": "Noida, India",
+          "period": "Feb 2025 – Oct 2026",
+          "bullets": [
+            {
+              "always_include": true,
+              "text": "Reduced 500-product Amazon marketplace import latency by <strong>~90% (4–5 min to ~30s)</strong> with zero rate-limit throttles by engineering a background <strong>RabbitMQ</strong> queue pipeline with 30-ASIN request batching.",
+              "keywords": ["PHP", "Laravel", "RabbitMQ", "Amazon SP-API", "Performance", "Async", "Batching"]
+            },
+            {
+              "always_include": true,
+              "text": "Engineered an intelligent store support <strong>LLM RAG chatbot</strong> indexing synchronized product & store data into <strong>Pinecone</strong> via <strong>OpenAI Embeddings</strong>, retrieving vector context to generate polished answers via the <strong>OpenAI Chat API</strong>.",
+              "keywords": ["OpenAI", "Pinecone", "RAG", "LLM", "Chatbot", "PHP", "AI", "Embeddings", "Integrations"]
+            },
+            {
+              "text": "Eliminated catalog variation synchronization race conditions and guaranteed parent-child SKU integrity by architecting a <strong>3-queue RabbitMQ topology</strong> separating extraction, parent creation, and variation linking.",
+              "keywords": ["RabbitMQ", "Architecture", "PHP", "Queues", "Scalability"]
+            },
+            {
+              "text": "Relieved <strong>MySQL</strong> database connection pool exhaustion and achieved <strong>100% catalog sync reliability</strong> with sub-100ms storefront responses by shifting synchronous verification queries to async workers backed by <strong>Redis</strong>.",
+              "keywords": ["MySQL", "Redis", "PHP", "Laravel", "Database", "Optimization", "SQL"]
+            },
+            {
+              "text": "Built and maintained resilient PHP marketplace connectors for <strong>Amazon SP-API (REST)</strong>, <strong>eBay Trading API (SOAP/XML)</strong>, and Zoho featuring proactive OAuth token refresh middleware and defensive XML/JSON parsers.",
+              "keywords": ["PHP", "REST APIs", "SOAP", "XML", "Amazon SP-API", "eBay", "Integrations"]
+            },
+            {
+              "text": "Protected live checkout API latencies during twice-daily bulk inventory synchronization by isolating long-running cron imports onto scheduled <strong>RabbitMQ</strong> background consumers.",
+              "keywords": ["PHP", "Laravel", "RabbitMQ", "MySQL", "Performance", "Cron"]
+            },
+            {
+              "text": "Managed live environment stability on <strong>AWS EC2 (IAM)</strong> and <strong>Linux</strong> using <strong>Docker</strong> and <strong>GitLab CI/CD</strong> pipelines, troubleshooting production bottlenecks and enforcing strict peer code review standards.",
+              "keywords": ["AWS", "Docker", "Linux", "CI/CD", "PHP", "Debugging"]
+            }
+          ]
+        }
+      ],
+      "projects": [
+        {
+          "name": "Laravel Marketplace — Multi-Vendor Escrow & Concurrency API",
+          "period": "2026",
+          "github": "https://github.com/bhrataRitesh/laravel-marketplace-escrow-api",
+          "live": "",
+          "tech": "PHP 8.2+, Laravel 12, MySQL 8.0, Sanctum RBAC",
+          "keywords": ["PHP", "Laravel", "MySQL", "REST APIs", "Sanctum", "SQL", "Concurrency", "Escrow", "Security", "Webhooks"],
+          "bullets": [
+            "Prevented inventory overselling and database deadlocks under high-concurrency checkouts by enforcing deterministic <strong>SELECT ... FOR UPDATE</strong> pessimistic row locking in <strong>Laravel 12</strong> & <strong>MySQL 8.0</strong>.",
+            "Built double-entry vendor escrow settlement ledger services separating platform commissions, holding balances, and payout releases cleanly inside ACID database transactions.",
+            "Secured endpoints with <strong>Laravel Sanctum RBAC</strong>, timing-safe <strong>HMAC-SHA256</strong> idempotent webhooks, and interactive Scramble OpenAPI 3.0 specifications."
+          ]
+        },
+        {
+          "name": "CS-Cart Razorpay Payment Gateway (SOLID & GoF LLD)",
+          "period": "2026",
+          "github": "https://github.com/bhrataRitesh/cscart-razorpay-payment-gateway",
+          "live": "",
+          "tech": "PHP, CS-Cart, MySQL, Razorpay API, 8 GoF Patterns, HMAC-SHA256",
+          "keywords": ["PHP", "MySQL", "Razorpay", "SOLID", "Design Patterns", "LLD", "OOP", "Webhooks", "CS-Cart", "Security"],
+          "bullets": [
+            "Architected a zero-core-overwrite enterprise payment add-on in PSR-4 <strong>PHP</strong> applying <strong>8 GoF design patterns</strong> (Strategy, Factory, Facade, Adapter, Repository, Builder, DTO, Observer) and strict SOLID boundaries.",
+            "Engineered a parameterized fluent <strong>SQL QueryBuilder</strong> and strict typed DTOs eliminating raw SQL injection vectors across multi-vendor transaction tables.",
+            "Implemented timing-safe <strong>hash_equals()</strong> webhook signature verification and idempotent background reconciliation across UPI, Cards, and NetBanking flows."
+          ]
+        }
+      ]
+    },
+    "python": {
+      "default_headline": "Software Engineer (Python, FastAPI & AI/Distributed Backend)",
+      "summary_template": "Backend Software Engineer with 1.5+ years of production experience designing high-throughput APIs, OpenAI + Pinecone RAG pipelines, and distributed RabbitMQ workflows using {TOP_SKILLS}. Proven impact reducing 500-product bulk sync latency by ~90% (4–5 min to ~30s), eliminating SQL connection bottlenecks, and deploying Dockerized AWS workloads.",
+      "skills": [
+        {
+          "category": "Languages",
+          "items": ["Python 3", "SQL", "C++", "Bash / Shell"]
+        },
+        {
+          "category": "Backend, AI & Automation",
+          "items": ["FastAPI", "AsyncIO", "OpenAI API (Chat & Embeddings)", "RAG Architecture", "Pydantic", "Playwright", "BeautifulSoup", "RESTful APIs"]
+        },
+        {
+          "category": "Databases & Vector Stores",
+          "items": ["PostgreSQL (pgvector)", "Pinecone Vector DB", "MySQL", "Redis", "RabbitMQ", "Asynchronous Processing"]
+        },
+        {
+          "category": "Cloud, DevOps & APIs",
+          "items": ["AWS (EC2, IAM)", "Docker", "Linux", "GitLab CI/CD", "GitHub Actions", "Git", "Amazon SP-API", "SOAP/XML"]
+        }
+      ],
+      "experience": [
+        {
+          "company": "Webkul Software Pvt. Ltd.",
+          "role": "Software Engineer (Backend Systems, AI RAG & Automation)",
+          "location": "Noida, India",
+          "period": "Feb 2025 – Oct 2026",
+          "bullets": [
+            {
+              "always_include": true,
+              "text": "Reduced 500-product Amazon bulk import latency by <strong>~90% (4–5 min to ~30s)</strong> with zero API throttling by designing an asynchronous <strong>RabbitMQ</strong> pipeline batching up to 30 ASINs per API request.",
+              "keywords": ["Python", "RabbitMQ", "Async", "Backend", "Performance", "Microservices", "REST"]
+            },
+            {
+              "always_include": true,
+              "text": "Architected an enterprise <strong>LLM RAG chatbot</strong> embedding synchronized product and store catalog data via the <strong>OpenAI Embeddings API</strong> into <strong>Pinecone Vector DB</strong>, retrieving top-k context to generate polished answers through the <strong>OpenAI Chat API</strong>.",
+              "keywords": ["Python", "OpenAI", "Pinecone", "RAG", "LLM", "Chatbot", "FastAPI", "AI", "Embeddings", "Vector DB"]
+            },
+            {
+              "text": "Eliminated catalog variation race conditions and guaranteed parent-child consistency by architecting a decoupled <strong>3-queue RabbitMQ workflow</strong> separating data extraction, parent creation, and variation linking.",
+              "keywords": ["RabbitMQ", "Architecture", "Microservices", "Queues", "Distributed", "Backend"]
+            },
+            {
+              "text": "Eliminated relational database connection pool exhaustion and achieved <strong>100% sync reliability</strong> with sub-100ms API latency by shifting blocking feature lookups onto non-blocking async workers backed by <strong>Redis</strong> caching.",
+              "keywords": ["PostgreSQL", "MySQL", "Redis", "SQL", "Database", "Optimization", "Concurrency"]
+            },
+            {
+              "text": "Prevented multi-channel sync downtime by engineering resilient third-party integrations for <strong>Amazon SP-API (REST)</strong>, <strong>eBay Trading API (SOAP/XML)</strong>, and Zoho with automated OAuth token refresh and defensive parsing.",
+              "keywords": ["REST API", "Amazon SP-API", "SOAP", "XML", "Integrations", "APIs", "Python"]
+            },
+            {
+              "text": "Provisioned production workloads on <strong>AWS EC2 (IAM)</strong> with <strong>Docker</strong> and <strong>GitLab CI/CD</strong> pipelines, integrating automated <strong>Playwright</strong> E2E & API verification suites to catch schema regressions pre-release.",
+              "keywords": ["AWS", "Docker", "Playwright", "CI/CD", "Linux", "Testing", "FastAPI"]
+            }
+          ]
+        }
+      ],
+      "projects": [
+        {
+          "name": "JobSearch — City-Based ATS Scraper & Aggregator",
+          "period": "2026",
+          "github": "https://github.com/bhrataRitesh/jobsearch",
+          "live": "",
+          "tech": "Python 3, Playwright, BeautifulSoup, Greenhouse / Lever / Workday APIs",
+          "keywords": ["Python", "Playwright", "BeautifulSoup", "REST API", "Scraper", "Automation", "Backend", "FastAPI"],
+          "bullets": [
+            "Architected a phase-based <strong>Python 3 CLI</strong> discovery pipeline aggregating target software firms across cities via Google Places, Clutch, and Naukri search sources.",
+            "Built resilient REST ingestion adapters parsing structured openings directly from <strong>Greenhouse, Lever, and Workday ATS APIs</strong> with automated schema normalization.",
+            "Implemented headless <strong>Playwright</strong> and <strong>BeautifulSoup</strong> fallback extractors paired with SHA-based deduplication to export clean, idempotent job feeds."
+          ]
+        },
+        {
+          "name": "JD-Tailor Engine — Automated ATS Resume Compiler & Scorer",
+          "period": "2026",
+          "github": "https://github.com/bhrataRitesh/jd-tailor-engine",
+          "live": "",
+          "tech": "Python 3, Headless Chrome CLI, Regex NLP, JSON Schema",
+          "keywords": ["Python", "FastAPI", "NLP", "Automation", "Backend", "CLI", "JSON"],
+          "bullets": [
+            "Engineered a <strong>Python 3</strong> ATS keyword matching and scoring engine featuring exact word-boundary alias detection and track-isolated CAR bullet ranking.",
+            "Built an automated HTML-to-PDF compiler leveraging headless Chrome with iterative page-object inspection (count_pdf_pages) guaranteeing single-page PDF output in under 400ms."
+          ]
+        }
+      ]
+    }
+  }
 }
