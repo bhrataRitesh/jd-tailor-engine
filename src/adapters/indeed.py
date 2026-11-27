@@ -279,23 +279,55 @@ class IndeedAdapter:
         human_pause(1500, 2500)
 
         results: List[Dict[str, Any]] = []
-        cards = page.locator("div.job_seen_beacon")
-        card_count = cards.count()
+        page.wait_for_selector("a[data-jk]", timeout=15_000)
+        job_links = page.locator("a[data-jk]").all()
+        jk_keys = []
+        for l in job_links:
+            jk = l.get_attribute("data-jk")
+            if jk and jk not in jk_keys:
+                jk_keys.append(jk)
 
-        for idx in range(card_count):
+        print(f"[*] Found {len(jk_keys)} target job cards on Indeed search.")
+
+        for jk in jk_keys:
             if len([r for r in results if r["status"] in ("SUBMITTED", "DRY_RUN")]) >= limit:
                 break
 
-            card = cards.nth(idx)
-            card.scroll_into_view_if_needed()
-            card.click()
-            human_pause(1000, 1800)
+            view_url = f"https://in.indeed.com/viewjob?jk={jk}"
+            page.goto(view_url, wait_until="domcontentloaded", timeout=25_000)
+            human_pause(1200, 2000)
 
-            meta = self._extract_active_pane(page)
-            title, company, jd_text, job_url = meta["title"], meta["company"], meta["jd_text"], meta["job_url"]
-            if not title or not jd_text:
+            body_text = page.locator("body").inner_text()
+            lines = [ln.strip() for ln in body_text.splitlines() if ln.strip()]
+
+            # Robust extraction from React Native Web viewjob layout
+            title = ""
+            company = ""
+            for idx, ln in enumerate(lines):
+                if ln == "Search" and idx + 2 < len(lines):
+                    title = lines[idx + 1]
+                    company = lines[idx + 2]
+                    break
+
+            if not title:
+                title = page.title().split("-")[0].strip()
+
+            jd_text = ""
+            if "Full job description" in body_text:
+                jd_part = body_text.split("Full job description", 1)[1]
+                for stop_marker in ("Is there a problem with this job?", "Report job", "Indeed footer"):
+                    if stop_marker in jd_part:
+                        jd_part = jd_part.split(stop_marker, 1)[0]
+                jd_text = jd_part.strip()
+            else:
+                jd_loc = page.locator("#jobDescriptionText")
+                if jd_loc.count() > 0:
+                    jd_text = jd_loc.first.inner_text().strip()
+
+            if not jd_text:
                 continue
 
+            job_url = page.url
             is_dup, reason = self.db.is_duplicate(job_url, company, title)
             if is_dup:
                 print(f"[-] Skip duplicate: {company} — {title} ({reason})")
@@ -312,14 +344,16 @@ class IndeedAdapter:
                 print(f"[-] Skip low fit ({compiled['match_score']}%): {company} — {title}")
                 continue
 
-            apply_btn = page.locator("button#indeedApplyButton, button:has-text('Apply now'):visible").first
-            external_btn = page.locator("button:has-text('Apply on company site')").first
-            if external_btn.count() > 0 and external_btn.is_visible() and apply_btn.count() == 0:
+            # Check Easily Apply link / button
+            apply_el = page.locator("a:has-text('Apply now'), button#indeedApplyButton, button:has-text('Apply now'):visible").first
+            external_el = page.locator("a:has-text('Apply on company site'), button:has-text('Apply on company site')").first
+            if external_el.count() > 0 and external_el.is_visible() and apply_el.count() == 0:
                 self.db.record_application(
                     "indeed", company, title, job_url, compiled["track"],
                     compiled["match_score"], compiled["pdf_path"], "EXTERNAL_ATS",
                     "Redirects to external ATS",
                 )
+                print(f"[-] Redirects to external ATS: {company} — {title}")
                 continue
 
             if self.dry_run:
@@ -332,12 +366,11 @@ class IndeedAdapter:
                 print(f"[+] DRY_RUN [{compiled['track'].upper()} {compiled['match_score']}%]: {company} — {title} -> {compiled['pdf_path']}")
                 continue
 
-            if apply_btn.count() == 0:
+            if apply_el.count() == 0:
                 continue
 
-            # Click Easily Apply (may open new tab or navigate same tab)
             pages_before = len(ctx.pages)
-            apply_btn.click()
+            apply_el.click()
             human_pause(1400, 2200)
             target_page = ctx.pages[-1] if len(ctx.pages) > pages_before else page
 
