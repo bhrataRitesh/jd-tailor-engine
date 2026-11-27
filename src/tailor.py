@@ -280,7 +280,6 @@ def render_resume(vault, track_name: str, jd_keywords, target_role=None, max_web
     replacements = {
         "{{ name }}": basics["name"],
         "{{ headline }}": headline,
-        "{{ location }}": basics["location"],
         "{{ phone }}": basics["phone"],
         "{{ email }}": basics["email"],
         "{{ links.linkedin }}": basics["links"]["linkedin"],
