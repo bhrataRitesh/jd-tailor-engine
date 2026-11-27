@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>{{ name }} - Resume</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 0.38in 0.42in;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: #111827;
+      background: #ffffff;
+      line-height: 1.35;
+      font-size: 9.5pt;
+    }
+    a {
+      color: #1d4ed8;
+      text-decoration: none;
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 8px;
+      border-bottom: 1.5px solid #1f2937;
+      padding-bottom: 6px;
+    }
+    .name {
+      font-size: 19pt;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      color: #111827;
+    }
+    .title-banner {
+      font-size: 10pt;
+      font-weight: 600;
+      color: #374151;
+      margin-top: 2px;
+    }
+    .contact-bar {
+      margin-top: 3px;
+      font-size: 8.8pt;
+      color: #4b5563;
+    }
+    .contact-bar span {
+      margin: 0 4px;
+    }
+    .section-title {
+      font-size: 10.5pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid #d1d5db;
+      padding-bottom: 2px;
+      margin-top: 8px;
+      margin-bottom: 4px;
+      color: #111827;
+    }
+    .entry-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-top: 4px;
+    }
+    .entry-title {
+      font-weight: 700;
+      font-size: 9.8pt;
+      color: #111827;
+    }
+    .entry-subtitle {
+      font-style: italic;
+      font-size: 9pt;
+      color: #4b5563;
+    }
+    .entry-meta {
+      font-size: 8.8pt;
+      color: #6b7280;
+      font-weight: 500;
+    }
+    ul.bullets {
+      margin-left: 14px;
+      margin-top: 2.5px;
+      margin-bottom: 4px;
+    }
+    ul.bullets li {
+      margin-bottom: 2px;
+      color: #1f2937;
+    }
+    .skills-grid {
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      row-gap: 2.5px;
+      font-size: 9pt;
+      margin-top: 4px;
+    }
+    .skill-cat {
+      font-weight: 700;
+      color: #111827;
+    }
+    .skill-list {
+      color: #374151;
+    }
+    .highlight {
+      font-weight: 600;
+      color: #111827;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="name">{{ name }}</div>
+    <div class="title-banner">{{ role_headline }}</div>
+    <div class="contact-bar">
+      <span>{{ location }}</span> •
+      <span>{{ phone }}</span> •
+      <span><a href="mailto:{{ email }}">{{ email }}</a></span> •
+      <span><a href="{{ links.portfolio }}">Portfolio</a></span> •
+      <span><a href="{{ links.linkedin }}">LinkedIn</a></span> •
+      <span><a href="{{ links.github }}">GitHub</a></span>
+    </div>
+  </div>
+
+  <!-- SUMMARY -->
+  <div class="section-title">Professional Summary</div>
+  <p style="font-size: 9pt; color: #374151; margin-top: 3px;">
+    {{ summary }}
+  </p>
+
+  <!-- SKILLS -->
+  <div class="section-title">Technical Skills</div>
+  <div class="skills-grid">
+    <div class="skill-cat">Languages:</div>
+    <div class="skill-list">{{ skills.languages }}</div>
+    <div class="skill-cat">Backend & APIs:</div>
+    <div class="skill-list">{{ skills.backend }}</div>
+    <div class="skill-cat">Frontend & UI:</div>
+    <div class="skill-list">{{ skills.frontend }}</div>
+    <div class="skill-cat">Databases & Cache:</div>
+    <div class="skill-list">{{ skills.databases }}</div>
+    <div class="skill-cat">Cloud & DevOps:</div>
+    <div class="skill-list">{{ skills.cloud }}</div>
+  </div>
+
+  <!-- EXPERIENCE -->
+  <div class="section-title">Work Experience</div>
+  {{ experience_html }}
+
+  <!-- PROJECTS -->
+  <div class="section-title">Key Projects</div>
+  {{ projects_html }}
+
+  <!-- EDUCATION -->
+  <div class="section-title">Education</div>
+  {{ education_html }}
+
+</body>
+</html>
