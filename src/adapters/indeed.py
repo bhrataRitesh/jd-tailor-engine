@@ -85,6 +85,33 @@ class IndeedAdapter:
         }
 
     def _has_captcha(self, page) -> bool:
+        """
+        Check across top-level page and all child frames for an unsolved CAPTCHA checkbox or challenge.
+        Indeed embeds reCAPTCHA Enterprise inside a child frame:
+        (e.g., https://www.recaptcha.net/recaptcha/enterprise/anchor?...size=normal).
+        """
+        # 1. Check all frames in page
+        for frame in page.frames:
+            furl = frame.url.lower()
+            if any(k in furl for k in ("recaptcha", "hcaptcha", "challenges.cloudflare.com")):
+                # If it's an anchor checkbox frame, check if checked
+                cb = frame.locator("#recaptcha-anchor, .recaptcha-checkbox, [role='checkbox']")
+                if cb.count() > 0:
+                    try:
+                        checked = cb.first.get_attribute("aria-checked")
+                        if checked != "true":
+                            return True
+                    except Exception:
+                        return True
+                # If challenge bframe is visible
+                if "bframe" in furl:
+                    try:
+                        if frame.frame_element().is_visible():
+                            return True
+                    except Exception:
+                        pass
+
+        # 2. Top-level selectors
         captcha_selectors = (
             "iframe[src*='recaptcha']",
             "iframe[title*='reCAPTCHA']",
@@ -107,20 +134,34 @@ class IndeedAdapter:
         if self.captcha_wait_sec <= 0:
             return False
 
-        print(f"\n[!] CAPTCHA detected for {company} — {title}")
-        print(f"    Please solve the verification in the open Chrome window ({page.url}).")
-        print(f"    Waiting up to {self.captcha_wait_sec}s...")
+        print(f"\n" + "=" * 60)
+        print(f"[!] CAPTCHA DETECTED: {company} — {title}")
+        print(f"    Please solve the 'I'm not a robot' verification in the open Chrome window!")
+        print(f"    Waiting up to {self.captcha_wait_sec}s for verification...")
+        print("=" * 60 + "\n")
 
         deadline = time.time() + self.captcha_wait_sec
+        last_logged = 0
         while time.time() < deadline:
-            # Check if confirmation already happened (user clicked Submit too)
-            if "post-apply" in page.url or "submitted" in page.url.lower():
-                return True
-            submit_btn = page.locator("button:has-text('Submit your application')").first
-            if submit_btn.count() > 0 and submit_btn.is_enabled() and not self._has_captcha(page):
-                return True
-            time.sleep(2.0)
+            remaining = int(deadline - time.time())
+            if remaining % 15 == 0 and remaining != last_logged:
+                print(f"[*] Waiting for CAPTCHA solution... ({remaining}s remaining)")
+                last_logged = remaining
 
+            # Check if confirmation already happened (e.g. user submitted directly)
+            if "post-apply" in page.url.lower() or "submitted" in page.url.lower():
+                print("[+] Application submission detected via post-apply URL!")
+                return True
+
+            # Check if CAPTCHA is solved
+            if not self._has_captcha(page):
+                print("[+] CAPTCHA cleared by user! Proceeding with submission...")
+                human_pause(1000, 1800)
+                return True
+
+            time.sleep(1.5)
+
+        print("[X] CAPTCHA wait timeout expired.")
         return False
 
     def _handle_resume_step(self, page, pdf_path: str) -> bool:
