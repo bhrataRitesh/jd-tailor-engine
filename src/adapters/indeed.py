@@ -90,26 +90,38 @@ class IndeedAdapter:
         Indeed embeds reCAPTCHA Enterprise inside a child frame:
         (e.g., https://www.recaptcha.net/recaptcha/enterprise/anchor?...size=normal).
         """
-        # 1. Check all frames in page
-        for frame in page.frames:
-            furl = frame.url.lower()
-            if any(k in furl for k in ("recaptcha", "hcaptcha", "challenges.cloudflare.com")):
-                # If it's an anchor checkbox frame, check if checked
-                cb = frame.locator("#recaptcha-anchor, .recaptcha-checkbox, [role='checkbox']")
-                if cb.count() > 0:
-                    try:
+        try:
+            if page.is_closed():
+                return False
+        except Exception:
+            return False
+
+        # 1. Check all child frames in page
+        try:
+            frames = list(page.frames)
+        except Exception:
+            return False
+
+        for frame in frames:
+            try:
+                furl = frame.url.lower()
+                if any(k in furl for k in ("recaptcha", "hcaptcha", "challenges.cloudflare.com")):
+                    # If it's an anchor checkbox frame, check if checked
+                    cb = frame.locator("#recaptcha-anchor, .recaptcha-checkbox, [role='checkbox']")
+                    if cb.count() > 0:
                         checked = cb.first.get_attribute("aria-checked")
                         if checked != "true":
                             return True
-                    except Exception:
-                        return True
-                # If challenge bframe is visible
-                if "bframe" in furl:
-                    try:
-                        if frame.frame_element().is_visible():
-                            return True
-                    except Exception:
-                        pass
+                    # If challenge bframe is visible
+                    if "bframe" in furl:
+                        try:
+                            if frame.frame_element().is_visible():
+                                return True
+                        except Exception:
+                            pass
+            except Exception:
+                # Frame might have detached or navigated during check
+                continue
 
         # 2. Top-level selectors
         captcha_selectors = (
@@ -120,13 +132,16 @@ class IndeedAdapter:
             "[id*='captcha']",
         )
         for sel in captcha_selectors:
-            loc = page.locator(sel)
-            for idx in range(min(loc.count(), 3)):
-                try:
-                    if loc.nth(idx).is_visible():
-                        return True
-                except Exception:
-                    continue
+            try:
+                loc = page.locator(sel)
+                for idx in range(min(loc.count(), 3)):
+                    try:
+                        if loc.nth(idx).is_visible():
+                            return True
+                    except Exception:
+                        continue
+            except Exception:
+                continue
         return False
 
     def _wait_for_human_captcha(self, page, company: str, title: str) -> bool:
@@ -143,21 +158,35 @@ class IndeedAdapter:
         deadline = time.time() + self.captcha_wait_sec
         last_logged = 0
         while time.time() < deadline:
+            try:
+                if page.is_closed():
+                    print("[*] Target page was closed.")
+                    return True
+            except Exception:
+                return True
+
             remaining = int(deadline - time.time())
             if remaining % 15 == 0 and remaining != last_logged:
                 print(f"[*] Waiting for CAPTCHA solution... ({remaining}s remaining)")
                 last_logged = remaining
 
             # Check if confirmation already happened (e.g. user submitted directly)
-            if "post-apply" in page.url.lower() or "submitted" in page.url.lower():
-                print("[+] Application submission detected via post-apply URL!")
+            try:
+                curr_url = page.url.lower()
+                if "post-apply" in curr_url or "submitted" in curr_url:
+                    print("[+] Application submission detected via post-apply URL!")
+                    return True
+            except Exception:
                 return True
 
             # Check if CAPTCHA is solved
-            if not self._has_captcha(page):
-                print("[+] CAPTCHA cleared by user! Proceeding with submission...")
-                human_pause(1000, 1800)
-                return True
+            try:
+                if not self._has_captcha(page):
+                    print("[+] CAPTCHA cleared by user! Proceeding with submission...")
+                    human_pause(1000, 1800)
+                    return True
+            except Exception:
+                pass
 
             time.sleep(1.5)
 
