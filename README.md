@@ -1,55 +1,39 @@
 # JD-Tailor Engine 🎯
 
-An autonomous ATS resume compiler that dynamically customizes, re-weights, and compiles pixel-perfect single-page resumes tailored specifically to any target Job Description (JD).
+An autonomous ATS resume compiler modeled on the **latest 2025–2026 Big Tech / FAANG SWE resume format** (*The Pragmatic Engineer*, *Tech Interview Handbook*, and `r/EngineeringResumes`).
 
 ---
 
-## Features
-- **Master Experience Vault (`src/master_vault.json`)**: Structured single-source-of-truth for all metrics, projects, and tech stacks.
-- **Dynamic CAR Re-ranking**: Evaluates incoming JDs and re-orders bullet points to emphasize exact matched keywords (Node.js, TypeScript, React, Python, FastAPI, RabbitMQ, Redis, etc.).
-- **Sub-Second PDF Compilation**: Compiles clean, ATS-scannable single-page PDFs in under 500ms using Chrome Headless (`--print-to-pdf`) without needing 2GB LaTeX distributions.
-- **Automated Workflow Integration**: Can be imported directly by application runners on Indeed, Cutshort, LinkedIn, and Naukri to upload a fresh customized PDF for each company.
+## Why This Matches Top 2025–2026 FAANG Standards
+1. **Experienced SWE Section Order**: `Header` → `Summary` → `Technical Skills` → `Work Experience` → `Selected Projects` → `Education (MCA Only)`. (Education stays at the bottom for engineers with 1.5+ years of production experience).
+2. **Strict Single-Column Typography**: Crisp sans-serif (`Helvetica Neue` / `Arial`), zero nested tables or multi-column sidebars that break **Ashby**, **Greenhouse**, **Lever**, and **Workday** ATS parsers.
+3. **Google X-Y-Z & CAR Bullets**: Every point quantifies impact (`~90% import latency cut`, `sub-50ms API latency`, `100% sync reliability`).
+4. **Dynamic Per-JD Selection**: Matches keywords against your verified **8-project vault** and **8 Webkul CAR bullets**, re-orders skills so JD matches appear first, selects the top-matching projects (e.g., *Laravel Escrow API* for PHP JDs vs *Shramik v2 + ModCart + EduYug* for MERN/TypeScript JDs), and verifies **1-page PDF compliance** automatically.
 
 ---
 
 ## Usage
 
-### 1. Basic Generation with Raw JD String
+### Generate for a MERN / TypeScript Role
 ```bash
 python3 src/tailor.py \
-  --role "Full Stack Engineer" \
-  --jd "We are seeking a Full Stack Engineer with strong experience in TypeScript, React.js, Next.js, and Node.js microservices." \
-  --output "fullstack_typescript_resume.pdf"
+  --role "Full Stack Engineer (MERN & TypeScript)" \
+  --jd "Seeking Full Stack Engineer with TypeScript, React.js, Next.js, Node.js, MongoDB, and Redis." \
+  --output "Ritesh_Yadav_MERN.pdf"
 ```
 
-### 2. Generation from a Saved JD File
+### Generate for a Python / Backend Role
 ```bash
 python3 src/tailor.py \
-  --role "Backend Engineer" \
-  --jd "path/to/job_description.txt" \
-  --output "backend_python_resume.pdf"
+  --role "Backend Software Engineer (Python & Distributed Systems)" \
+  --jd "Hiring Backend Engineer experienced in Python, FastAPI, RabbitMQ, PostgreSQL, Docker, and AWS microservices." \
+  --output "Ritesh_Yadav_Backend.pdf"
 ```
 
-All generated PDFs are written to the `output/` directory.
-
----
-
-## Directory Structure
+### Generate for a PHP / Laravel Role
+```bash
+python3 src/tailor.py \
+  --role "Backend Engineer (PHP & Laravel)" \
+  --jd "Looking for PHP Laravel Developer with MySQL locking, REST APIs, Razorpay webhooks, and SOLID design patterns." \
+  --output "Ritesh_Yadav_PHP.pdf"
 ```
-jd-tailor-engine/
-├── src/
-│   ├── master_vault.json      # Structured profile & CAR accomplishment store
-│   └── tailor.py              # Keyword parser, CAR bullet ranker & compiler
-├── templates/
-│   └── ats_resume_template.html # Clean single-page ATS-compliant HTML/CSS
-├── output/                    # Generated tailored PDFs
-└── README.md
-```
-
----
-
-## Candidate Profile
-- **Name**: Ritesh Yadav
-- **Status**: Notice period fully served / Immediate Joiner (0 days notice)
-- **Experience**: 1.5+ years at Webkul Software Pvt. Ltd.
-- **Contact**: `ratohikumar@gmail.com` | `+91-8434041818`

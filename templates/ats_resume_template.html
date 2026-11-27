@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>{{ name }} - Resume</title>
+  <title>{{ name }} - Software Engineer Resume</title>
   <style>
     @page {
       size: A4;
-      margin: 0.38in 0.44in 0.36in 0.44in;
+      margin: {{ page_margin }};
     }
     * {
       box-sizing: border-box;
@@ -14,121 +14,137 @@
       padding: 0;
     }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      color: #000000;
+      font-family: "Helvetica Neue", Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #111827;
       background: #ffffff;
-      line-height: 1.34;
-      font-size: 9.3pt;
+      line-height: {{ line_height }};
+      font-size: {{ font_size }};
       -webkit-font-smoothing: antialiased;
     }
     a {
-      color: #000000;
-      text-decoration: underline;
-      text-decoration-thickness: 0.5px;
-      text-underline-offset: 1.5px;
+      color: #1d4ed8;
+      text-decoration: none;
     }
 
-    /* HEADER */
+    /* HEADER — Clean 2025/2026 Single-Line Big Tech Look */
     .header {
       text-align: center;
-      margin-bottom: 7px;
+      margin-bottom: 6px;
     }
     .header .name {
-      font-size: 21pt;
+      font-size: 20pt;
       font-weight: 700;
-      letter-spacing: -0.4px;
-      color: #000000;
-      line-height: 1.1;
-      margin-bottom: 3px;
+      letter-spacing: -0.35px;
+      color: #09090b;
+      line-height: 1.12;
+    }
+    .header .tagline {
+      font-size: 9.1pt;
+      font-weight: 600;
+      color: #374151;
+      margin-top: 2px;
     }
     .header .contact {
-      font-size: 9pt;
-      color: #222222;
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .header .contact span {
-      display: inline-flex;
-      align-items: center;
-    }
-    .header .contact .separator {
-      color: #555555;
-    }
-
-    /* SECTION TITLES (Jake's / FAANG Style) */
-    .section-title {
-      font-size: 10pt;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      border-bottom: 1.2px solid #000000;
-      padding-bottom: 1px;
-      margin-top: 7px;
-      margin-bottom: 4px;
-      color: #000000;
-    }
-
-    /* SUBHEADINGS (Two-column layout) */
-    .entry-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      margin-top: 4px;
-    }
-    .entry-header .left-col {
-      font-size: 9.6pt;
-    }
-    .entry-header .left-col .bold-title {
-      font-weight: 700;
-      color: #000000;
-    }
-    .entry-header .left-col .italic-sub {
-      font-style: italic;
-      color: #222222;
-    }
-    .entry-header .right-col {
-      font-size: 8.8pt;
-      font-weight: 500;
-      color: #111111;
-      text-align: right;
+      font-size: 8.6pt;
+      color: #374151;
+      margin-top: 3px;
       white-space: nowrap;
     }
-
-    /* BULLETS */
-    ul.bullets {
-      margin-left: 15px;
-      margin-top: 2px;
-      margin-bottom: 3.5px;
-    }
-    ul.bullets li {
-      margin-bottom: 2px;
-      padding-left: 1px;
-      color: #111111;
-    }
-    ul.bullets li strong {
-      color: #000000;
-      font-weight: 600;
+    .header .contact .sep {
+      color: #9ca3af;
+      margin: 0 5px;
     }
 
-    /* SKILLS TABLE */
-    .skills-section {
-      margin-top: 3px;
-      font-size: 9pt;
-      line-height: 1.4;
+    /* SECTION TITLES — Standard ATS Parsing Headers */
+    .section-title {
+      font-size: 9.8pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      border-bottom: 1.1px solid #18181b;
+      padding-bottom: 1.5px;
+      margin-top: {{ section_gap }};
+      margin-bottom: 4px;
+      color: #09090b;
+    }
+
+    /* SUMMARY */
+    .summary-text {
+      font-size: 8.9pt;
+      color: #1f2937;
+      line-height: 1.34;
+    }
+
+    /* TECHNICAL SKILLS */
+    .skills-list {
+      font-size: 8.8pt;
+      line-height: 1.38;
     }
     .skills-row {
       margin-bottom: 1.5px;
     }
-    .skills-row .category {
+    .skills-row .cat {
       font-weight: 700;
-      color: #000000;
-      display: inline;
+      color: #09090b;
     }
-    .skills-row .items {
-      color: #222222;
-      display: inline;
+    .skills-row .vals {
+      color: #1f2937;
+    }
+
+    /* ENTRY HEADINGS — Clean Linear Two-Column Header */
+    .entry-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-top: 4.5px;
+    }
+    .entry-header.compact {
+      margin-top: 2px;
+    }
+    .entry-header .left {
+      font-size: 9.3pt;
+      color: #09090b;
+    }
+    .entry-header .left .primary {
+      font-weight: 700;
+    }
+    .entry-header .left .secondary {
+      font-style: italic;
+      color: #374151;
+    }
+    .entry-header .left .links {
+      font-size: 8.4pt;
+      font-weight: 500;
+      margin-left: 3px;
+    }
+    .entry-header .left .tech {
+      font-style: italic;
+      font-size: 8.6pt;
+      color: #4b5563;
+    }
+    .entry-header .right {
+      font-size: 8.5pt;
+      color: #4b5563;
+      font-weight: 500;
+      text-align: right;
+      white-space: nowrap;
+      margin-left: 12px;
+    }
+
+    /* X-Y-Z / CAR BULLETS */
+    ul.bullets {
+      margin-left: 15px;
+      margin-top: 2px;
+      margin-bottom: 3px;
+    }
+    ul.bullets li {
+      margin-bottom: {{ bullet_gap }};
+      padding-left: 1px;
+      color: #111827;
+    }
+    ul.bullets li strong {
+      color: #09090b;
+      font-weight: 600;
     }
   </style>
 </head>
@@ -137,53 +153,33 @@
   <!-- HEADER -->
   <div class="header">
     <div class="name">{{ name }}</div>
+    <div class="tagline">{{ headline }}</div>
     <div class="contact">
-      <span>{{ location }}</span>
-      <span class="separator">|</span>
-      <span>{{ phone }}</span>
-      <span class="separator">|</span>
-      <span><a href="mailto:{{ email }}">{{ email }}</a></span>
-      <span class="separator">|</span>
-      <span><a href="{{ links.linkedin }}">linkedin.com/in/riteshyadav16</a></span>
-      <span class="separator">|</span>
-      <span><a href="{{ links.github }}">github.com/bhrataRitesh</a></span>
-      <span class="separator">|</span>
-      <span><a href="{{ links.portfolio }}">ritesh-yadav16.vercel.app</a></span>
+      <span>{{ location }}</span><span class="sep">|</span><span>{{ phone }}</span><span class="sep">|</span><a href="mailto:{{ email }}">{{ email }}</a><span class="sep">|</span><a href="{{ links.linkedin }}">LinkedIn</a><span class="sep">|</span><a href="{{ links.github }}">GitHub</a><span class="sep">|</span><a href="{{ links.leetcode }}">{{ leetcode_note }}</a><span class="sep">|</span><a href="{{ links.portfolio }}">Portfolio</a>
     </div>
   </div>
 
-  <!-- EDUCATION (FAANG Standard: Clean 2-line structure) -->
-  <div class="section-title">Education</div>
-  {{ education_html }}
+  <!-- PROFESSIONAL SUMMARY -->
+  <div class="section-title">Summary</div>
+  <p class="summary-text">{{ summary }}</p>
 
   <!-- TECHNICAL SKILLS -->
   <div class="section-title">Technical Skills</div>
-  <div class="skills-section">
-    <div class="skills-row">
-      <span class="category">Languages:</span>
-      <span class="items">{{ skills.languages }}</span>
-    </div>
-    <div class="skills-row">
-      <span class="category">Frameworks & Libraries:</span>
-      <span class="items">{{ skills.frameworks }}</span>
-    </div>
-    <div class="skills-row">
-      <span class="category">Databases & Caching:</span>
-      <span class="items">{{ skills.databases }}</span>
-    </div>
-    <div class="skills-row">
-      <span class="category">Cloud, DevOps & Architecture:</span>
-      <span class="items">{{ skills.cloud }}</span>
-    </div>
+  <div class="skills-list">
+    {{ skills_html }}
   </div>
 
-  <!-- EXPERIENCE -->
+  <!-- WORK EXPERIENCE (Top Priority for 1.5+ YOE) -->
   <div class="section-title">Work Experience</div>
   {{ experience_html }}
 
-  <!-- PROJECTS -->
+  <!-- PROJECTS (Dynamically Selected Best Matches) -->
   <div class="section-title">Projects</div>
   {{ projects_html }}
+
+  <!-- EDUCATION (Bottom Placement per 2025-2026 FAANG Experienced SWE Standard — MCA Only) -->
+  <div class="section-title">Education</div>
+  {{ education_html }}
 
 </body>
 </html>
