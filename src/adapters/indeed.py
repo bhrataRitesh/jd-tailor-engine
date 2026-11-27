@@ -258,8 +258,15 @@ class IndeedAdapter:
         """Step through SmartApply modules deterministically and return final status."""
         uploaded_custom = False
 
-        for _ in range(14):
-            human_pause(900, 1500)
+        # Ensure page finishes initial redirection (e.g. applybyapplyablejobid -> form/...)
+        try:
+            apply_page.wait_for_load_state("domcontentloaded", timeout=12_000)
+        except Exception:
+            pass
+
+        consecutive_idle = 0
+        for loop_idx in range(25):
+            human_pause(1000, 1600)
             curr_url = apply_page.url.lower()
 
             if "post-apply" in curr_url or apply_page.locator("h1:has-text('application has been submitted')").count() > 0:
@@ -281,6 +288,7 @@ class IndeedAdapter:
             # Review module -> Final submit & Human CAPTCHA Gate
             submit_btn = apply_page.locator("button:has-text('Submit your application')").first
             if submit_btn.count() > 0 and submit_btn.is_visible():
+                consecutive_idle = 0
                 if self._has_captcha(apply_page) or not submit_btn.is_enabled():
                     resolved = self._wait_for_human_captcha(apply_page, company, title)
                     if not resolved:
@@ -298,7 +306,15 @@ class IndeedAdapter:
             # Continue button across contact / resume / question pages
             cont_btn = apply_page.locator("button:has-text('Continue'), button:has-text('Review your application')").first
             if cont_btn.count() > 0 and cont_btn.is_visible() and cont_btn.is_enabled():
+                consecutive_idle = 0
                 cont_btn.click()
+                continue
+
+            # If page is still loading or rendering its initial module, don't break immediately!
+            consecutive_idle += 1
+            if consecutive_idle < 5:
+                print(f"[*] Waiting for SmartApply module to render (idle try {consecutive_idle}/5)...")
+                human_pause(1200, 2000)
                 continue
 
             break
