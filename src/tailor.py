@@ -16,8 +16,8 @@ CHROME_BIN = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 def extract_jd_keywords(jd_text: str):
     known_tech = [
         "Node.js", "TypeScript", "React", "Next.js", "Python", "FastAPI", "PHP", "Laravel",
-        "NestJS", "Express", "RabbitMQ", "Redis", "PostgreSQL", "MySQL", "MongoDB",
-        "AWS", "Docker", "pgvector", "Stripe", "REST", "GraphQL", "Microservices"
+        "NestJS", "Express", "RabbitMQ", "BullMQ", "Redis", "PostgreSQL", "MySQL", "MongoDB",
+        "AWS", "Docker", "pgvector", "Stripe", "Razorpay", "Playwright", "REST", "Microservices"
     ]
     matched = []
     text_lower = jd_text.lower()
@@ -49,18 +49,19 @@ def render_resume(vault, jd_keywords):
     basics = vault["basics"]
     skills = vault["skills"]
 
-    # Education HTML (FAANG 2-line layout)
+    # Education HTML
     edu_html = []
     for e in vault.get("education", []):
         edu_html.append(f"""
         <div class="entry-header">
           <div class="left-col">
-            <span class="bold-title">{e['institution']}</span> — <span class="italic-sub">{e['location']}</span>
+            <span class="bold-title">{e['institution']}</span>
           </div>
           <div class="right-col">{e['period']}</div>
         </div>
-        <div class="entry-header" style="margin-top: 1px;">
-          <div class="left-col"><span class="italic-sub">{e['degree']}</span> ({e['details']})</div>
+        <div class="entry-header" style="margin-top: 0.5px;">
+          <div class="left-col"><span class="italic-sub">{e['degree']}</span> — <strong>{e['score']}</strong></div>
+          <div class="right-col" style="color: #4b5563;">{e['location']}</div>
         </div>
         """)
 
@@ -89,7 +90,7 @@ def render_resume(vault, jd_keywords):
         if p.get("github"):
             links_parts.append(f'<a href="{p["github"]}">Code</a>')
         if p.get("live"):
-            links_parts.append(f'<a href="{p["live"]}">Live</a>')
+            links_parts.append(f'<a href="{p["live"]}">Live App</a>')
         links_str = f" [{', '.join(links_parts)}]" if links_parts else ""
 
         proj_html.append(f"""
@@ -116,9 +117,9 @@ def render_resume(vault, jd_keywords):
     html = html.replace("{{ links.linkedin }}", basics["links"]["linkedin"])
     html = html.replace("{{ links.github }}", basics["links"]["github"])
     html = html.replace("{{ skills.languages }}", ", ".join(skills["languages"]))
-    html = html.replace("{{ skills.frameworks }}", ", ".join(skills["frameworks"]))
+    html = html.replace("{{ skills.frameworks }}", ", ".join(skills["backend"]))
     html = html.replace("{{ skills.databases }}", ", ".join(skills["databases_caching"]))
-    html = html.replace("{{ skills.cloud }}", ", ".join(skills["cloud_architecture"]))
+    html = html.replace("{{ skills.cloud }}", ", ".join(skills["cloud_devops"]))
     html = html.replace("{{ education_html }}", "\n".join(edu_html))
     html = html.replace("{{ experience_html }}", "\n".join(exp_html))
     html = html.replace("{{ projects_html }}", "\n".join(proj_html))
@@ -145,8 +146,8 @@ def compile_pdf(html_content: str, output_pdf_path: str):
 
 def main():
     parser = argparse.ArgumentParser(description="Tailor FAANG-standard resume to target JD")
-    parser.add_argument("--jd", type=str, help="Job description text or file path")
-    parser.add_argument("--output", type=str, default="tailored_resume.pdf", help="Output PDF filename")
+    parser.add_argument("--jd", type=str, default="", help="Job description text or file path")
+    parser.add_argument("--output", type=str, default="Ritesh_Yadav_Resume.pdf", help="Output PDF filename")
 
     args = parser.parse_args()
 
@@ -172,7 +173,7 @@ def main():
 
     print(f"[*] Compiling FAANG-Standard PDF via Chrome Headless...")
     compile_pdf(html, str(out_pdf))
-    print(f"[✓] Generated elite ATS resume: {out_pdf}")
+    print(f"[✓] Generated verified ATS resume: {out_pdf}")
 
 if __name__ == "__main__":
     main()
