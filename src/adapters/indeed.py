@@ -193,20 +193,95 @@ class IndeedAdapter:
         print("[X] CAPTCHA wait timeout expired.")
         return False
 
-    def _handle_resume_step(self, page, pdf_path: str) -> bool:
-        """Upload tailored 1-page PDF directly into SmartApply file input."""
-        upload_trigger = page.locator("button:has-text('Upload a different file'), button:has-text('Upload a resume')").first
-        file_input = page.locator("input[type='file']").first
+    def _sync_profile_resume(self, page, pdf_path: str) -> bool:
+        """
+        Ensure Indeed's profile resume matches the current job's tailored PDF BEFORE clicking Apply.
+        Indeed SmartApply often skips the resume step and auto-attaches the profile's stored resume;
+        syncing here guarantees every job gets its own JD-tailored PDF.
+        """
+        from pathlib import Path
 
-        if upload_trigger.count() > 0 and upload_trigger.is_visible():
-            upload_trigger.click()
-            human_pause(350, 700)
+        target_name = Path(pdf_path).name
+        try:
+            page.goto("https://profile.indeed.com/", wait_until="domcontentloaded", timeout=25_000)
+            human_pause(1000, 1600)
 
-        if file_input.count() == 0:
+            body_text = page.locator("body").inner_text()
+            if target_name in body_text:
+                print(f"[*] Profile resume already synced: {target_name}")
+                return True
+
+            opt_btn = page.locator("button[aria-label='Open resume options']").first
+            if opt_btn.count() == 0:
+                print("[!] Could not find 'Open resume options' on profile.indeed.com")
+                return False
+
+            opt_btn.click()
+            human_pause(500, 900)
+
+            replace_opt = page.locator(
+                "div[role='option']:has-text('Replace file'), button:has-text('Replace file'), [role='menuitem']:has-text('Replace')"
+            ).first
+            if replace_opt.count() == 0:
+                print("[!] Could not find 'Replace file' option on profile.indeed.com")
+                return False
+
+            with page.expect_file_chooser(timeout=10_000) as fc_info:
+                replace_opt.click()
+            fc_info.value.set_files(pdf_path)
+
+            # Wait up to 12s for the new filename to render on profile
+            for _ in range(12):
+                time.sleep(1.0)
+                if target_name in page.locator("body").inner_text():
+                    print(f"[+] Synced Indeed profile resume -> {target_name}")
+                    return True
+
+            print(f"[*] Uploaded {target_name} to profile; proceeding...")
+            return True
+        except Exception as exc:
+            print(f"[!] Profile resume sync warning: {exc}")
             return False
 
-        file_input.set_input_files(pdf_path)
-        human_pause(900, 1600)
+    def _handle_resume_step(self, page, pdf_path: str) -> bool:
+        """Upload tailored 1-page PDF directly into SmartApply resume-selection-module."""
+        from pathlib import Path
+
+        target_name = Path(pdf_path).name
+        try:
+            if target_name in page.locator("body").inner_text():
+                print(f"[*] Tailored resume already selected in SmartApply: {target_name}")
+                return True
+        except Exception:
+            pass
+
+        # Click 'CV options' or 'Upload a different file' / 'Upload a resume'
+        cv_opt_btn = page.locator(
+            "button:has-text('CV options'), button[aria-label*='CV options'], button:has-text('Upload a different file'), button:has-text('Upload a resume')"
+        ).first
+        if cv_opt_btn.count() > 0 and cv_opt_btn.is_visible():
+            cv_opt_btn.click()
+            human_pause(500, 900)
+
+        file_input = page.locator("input[type='file']").first
+        if file_input.count() > 0:
+            file_input.set_input_files(pdf_path)
+        else:
+            upload_opt = page.locator(
+                "button:has-text('Upload a different file'), div[role='option']:has-text('Upload a different file'), [role='menuitem']:has-text('Upload')"
+            ).first
+            if upload_opt.count() == 0:
+                return False
+            with page.expect_file_chooser(timeout=10_000) as fc_info:
+                upload_opt.click()
+            fc_info.value.set_files(pdf_path)
+
+        # Wait up to 15s for Indeed to finish uploading & parsing the PDF and enable Continue
+        for _ in range(15):
+            time.sleep(1.0)
+            cont_btn = page.locator("button:has-text('Continue'), button:has-text('Review your application')").first
+            if cont_btn.count() > 0 and cont_btn.is_visible() and cont_btn.is_enabled():
+                return True
         return True
 
     def _solve_question_block(self, block, company: str, title: str, job_url: str) -> bool:
@@ -302,13 +377,19 @@ class IndeedAdapter:
                 return "SUBMITTED"
 
             # Resume module check
-            if "resume" in curr_url or apply_page.locator("input[type='file']").count() > 0:
+            if (
+                "resume" in curr_url
+                or apply_page.locator("button:has-text('CV options')").count() > 0
+                or apply_page.locator("input[type='file']").count() > 0
+            ):
                 if not uploaded_custom:
                     if self._handle_resume_step(apply_page, tailored_pdf):
                         uploaded_custom = True
+                        consecutive_idle = 0
 
             # Questions module check
             if "questions" in curr_url or apply_page.locator(".ia-Questions-item").count() > 0:
+                consecutive_idle = 0
                 blocks = apply_page.locator(".ia-Questions-item")
                 for i in range(blocks.count()):
                     if not self._solve_question_block(blocks.nth(i), company, title, job_url):
@@ -341,8 +422,8 @@ class IndeedAdapter:
 
             # If page is still loading or rendering its initial module, don't break immediately!
             consecutive_idle += 1
-            if consecutive_idle < 5:
-                print(f"[*] Waiting for SmartApply module to render (idle try {consecutive_idle}/5)...")
+            if consecutive_idle < 10:
+                print(f"[*] Waiting for SmartApply module to render (idle try {consecutive_idle}/10)...")
                 human_pause(1200, 2000)
                 continue
 
@@ -455,6 +536,17 @@ class IndeedAdapter:
             if apply_el.count() == 0:
                 continue
 
+            # Sync Indeed profile resume in a clean tab so even if SmartApply skips resume-selection-module,
+            # the exact tailored PDF for THIS job is already attached.
+            sync_page = ctx.new_page()
+            try:
+                self._sync_profile_resume(sync_page, compiled["pdf_path"])
+            finally:
+                try:
+                    sync_page.close()
+                except Exception:
+                    pass
+
             pages_before = len(ctx.pages)
             apply_el.click()
             human_pause(1400, 2200)
@@ -468,7 +560,10 @@ class IndeedAdapter:
             results.append({"company": company, "title": title, **compiled, "status": status})
             print(f"[+] {status} [{compiled['track'].upper()} {compiled['match_score']}%]: {company} — {title}")
 
-            if target_page is not page and status == "SUBMITTED":
-                target_page.close()
+            if target_page is not page:
+                try:
+                    target_page.close()
+                except Exception:
+                    pass
 
         return results
