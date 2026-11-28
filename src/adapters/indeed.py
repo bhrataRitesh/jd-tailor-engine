@@ -204,7 +204,11 @@ class IndeedAdapter:
         target_name = Path(pdf_path).name
         try:
             page.goto("https://profile.indeed.com/", wait_until="domcontentloaded", timeout=25_000)
-            human_pause(1000, 1600)
+            try:
+                page.wait_for_selector("button[aria-label='Open resume options']", timeout=10_000)
+            except Exception:
+                pass
+            human_pause(800, 1200)
 
             body_text = page.locator("body").inner_text()
             if target_name in body_text:
