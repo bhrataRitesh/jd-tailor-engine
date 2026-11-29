@@ -173,11 +173,21 @@ class DeterministicQuestionSolver:
                 return edu["percentage"] if "percentage" in q else edu["cgpa"]
             return edu["highest_degree"]
 
-        # 5. Location / Relocate / Commute / Onsite / Hybrid / Shift
+        # 5. Location / Relocate / Commute / Onsite / Hybrid / Shift / Interest
         if any(w in q for w in ("current city", "current location", "which city", "where are you located")):
             return ident["city"]
-        if any(w in q for w in ("commut", "relocat", "onsite", "on-site", "in-person", "work from office", "hybrid", "shift", "night shift", "rotational")):
-            return "Yes"
+        if any(w in q for w in ("commut", "relocat", "onsite", "on-site", "in-person", "work from office", "work-from-office", "hybrid", "shift", "night shift", "rotational")):
+            if field_type in ("radio", "select") and options:
+                return pick_best_option("Yes", options) or "Yes"
+            return "Yes, comfortable and open to relocating immediately." if field_type == "text" else "Yes"
+        if any(w in q for w in ("would you be interested", "are you interested", "interested in this")):
+            if field_type in ("radio", "select") and options:
+                return pick_best_option("Yes", options) or "Yes"
+            return "Yes, I am interested and available to join immediately."
+
+        # 5b. Tech Stack / Technologies Worked On
+        if any(w in q for w in ("technologies you have worked", "tech stack", "frameworks", "programming languages", "tools you have used")):
+            return "Node.js, Express.js, React.js, Next.js, TypeScript, MongoDB, PostgreSQL, Redis, Python, FastAPI, PHP, Laravel, Docker, AWS"
 
         # 6. Work Authorization / Background Check / Sponsorship
         if any(w in q for w in ("require visa", "sponsorship", "need sponsorship")):
