@@ -65,6 +65,7 @@ def cmd_apply(args: argparse.Namespace) -> None:
         captcha_wait_sec=args.captcha_wait,
         dry_run=args.dry_run,
         pause_on_unknown=args.interactive,
+        max_exp_years=args.max_yoe,
     )
 
     with open_browser_context(headless=args.headless, cdp_url=args.cdp_url) as (_, ctx):
@@ -74,6 +75,7 @@ def cmd_apply(args: argparse.Namespace) -> None:
             location=args.location,
             track=args.track,
             limit=args.limit,
+            days=args.days,
         )
 
     print(f"\n[*] Batch complete. Processed {len(results)} jobs (Zero LLM tokens consumed).")
@@ -146,7 +148,9 @@ def main() -> None:
     p_apply.add_argument("--location", default="India")
     p_apply.add_argument("--track", default="auto", choices=["auto", "mern", "php", "python"])
     p_apply.add_argument("--limit", type=int, default=5)
-    p_apply.add_argument("--min-score", type=float, default=40.0)
+    p_apply.add_argument("--days", type=int, default=3, help="Only fetch jobs posted in last N days (default: 3; use 1 for last 24h)")
+    p_apply.add_argument("--max-yoe", type=int, default=3, help="Skip Senior/Lead roles or JDs requiring >N yrs exp (0 to disable)")
+    p_apply.add_argument("--min-score", type=float, default=60.0)
     p_apply.add_argument("--captcha-wait", type=int, default=120)
     p_apply.add_argument("--dry-run", action="store_true", help="Score + compile PDFs without submitting")
     p_apply.add_argument("--headless", action="store_true", help="Run Chrome headless (not recommended for CAPTCHA)")

@@ -5,9 +5,10 @@ Handles search, DOM JD extraction, SHA-256 deduplication, deterministic per-JD
 question solving, and a strict Human-in-the-Loop CAPTCHA gate (never bypasses CAPTCHA).
 """
 
+import re
 import time
 import urllib.parse
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from ..browser_session import human_pause
 from ..ledger_db import LedgerDB
@@ -24,10 +25,11 @@ class IndeedAdapter:
         self,
         db: LedgerDB,
         solver: DeterministicQuestionSolver,
-        min_score: float = 40.0,
+        min_score: float = 60.0,
         captcha_wait_sec: int = 120,
         dry_run: bool = False,
         pause_on_unknown: bool = False,
+        max_exp_years: int = 3,
     ):
         self.db = db
         self.solver = solver
@@ -35,8 +37,9 @@ class IndeedAdapter:
         self.captcha_wait_sec = captcha_wait_sec
         self.dry_run = dry_run
         self.pause_on_unknown = pause_on_unknown
+        self.max_exp_years = max_exp_years
 
-    def build_search_url(self, query: str, location: str = "India", easily_apply: bool = True, days: int = 14) -> str:
+    def build_search_url(self, query: str, location: str = "India", easily_apply: bool = True, days: int = 3) -> str:
         params = {
             "q": query,
             "l": location,
@@ -45,6 +48,26 @@ class IndeedAdapter:
         if easily_apply:
             params["ia"] = "1"
         return f"{self.BASE_SEARCH_URL}?{urllib.parse.urlencode(params)}"
+
+    def _is_experience_mismatch(self, title: str, jd_text: str) -> Tuple[bool, str]:
+        """Skip senior/lead roles or JDs requiring more than `max_exp_years` minimum experience."""
+        if self.max_exp_years <= 0:
+            return False, ""
+
+        title_l = title.lower()
+        if self.max_exp_years <= 3:
+            for senior_kw in ("senior", "sr.", "sr ", "tech lead", "team lead", "principal", "staff ", "architect", "engineering manager"):
+                if senior_kw in title_l:
+                    return True, f"Seniority filter ('{senior_kw.strip()}' in title)"
+
+        # Check explicit minimum years in title or JD (e.g., "4+ years", "3-5 years", "5 yrs")
+        for src_label, text in (("title", title_l), ("JD", jd_text[:1500].lower())):
+            for m in re.finditer(r"(\d+)\s*(?:\+|to|-|–)?\s*(?:\d+)?\s*(?:\+)?\s*(?:years?|yrs?)\b", text):
+                min_yrs = int(m.group(1))
+                if min_yrs > self.max_exp_years and min_yrs <= 15:
+                    return True, f"Requires {min_yrs}+ yrs in {src_label} (cap={self.max_exp_years})"
+
+        return False, ""
 
     def _extract_active_pane(self, page) -> Dict[str, str]:
         """Extract job title, company, URL, and full JD text from active right pane."""
@@ -479,10 +502,11 @@ class IndeedAdapter:
         location: str = "India",
         track: str = "auto",
         limit: int = 5,
+        days: int = 3,
     ) -> List[Dict[str, Any]]:
         """Execute up to `limit` non-duplicate applications for a search query."""
         page = ctx.pages[0] if ctx.pages else ctx.new_page()
-        search_url = self.build_search_url(query=query, location=location, easily_apply=True)
+        search_url = self.build_search_url(query=query, location=location, easily_apply=True, days=days)
         page.goto(search_url, wait_until="domcontentloaded", timeout=30_000)
         human_pause(1500, 2500)
 
@@ -539,6 +563,11 @@ class IndeedAdapter:
             is_dup, reason = self.db.is_duplicate(job_url, company, title)
             if is_dup:
                 print(f"[-] Skip duplicate: {company} — {title} ({reason})")
+                continue
+
+            is_mismatch, mismatch_reason = self._is_experience_mismatch(title, jd_text)
+            if is_mismatch:
+                print(f"[-] Skip YOE/seniority mismatch: {company} — {title} ({mismatch_reason})")
                 continue
 
             # Compile custom JD-tailored 1-page PDF at zero LLM tokens
