@@ -364,7 +364,11 @@ class IndeedAdapter:
         tailored_pdf: str,
     ) -> str:
         """Step through SmartApply modules deterministically and return final status."""
+        from pathlib import Path
+
         uploaded_custom = False
+        tried_review_edit = False
+        expected_stem = Path(tailored_pdf).stem[:22]
 
         # Ensure page finishes initial redirection (e.g. applybyapplyablejobid -> form/...)
         try:
@@ -403,6 +407,25 @@ class IndeedAdapter:
             submit_btn = apply_page.locator("button:has-text('Submit your application')").first
             if submit_btn.count() > 0 and submit_btn.is_visible():
                 consecutive_idle = 0
+
+                # Verify that the attached resume on the Review page is THIS job's tailored PDF!
+                if not uploaded_custom and not tried_review_edit:
+                    try:
+                        review_text = apply_page.locator("body").inner_text()
+                        if expected_stem not in review_text:
+                            edit_btn = apply_page.locator(
+                                "a[aria-label*='resume' i], button[aria-label*='resume' i], "
+                                "a:has-text('Edit'):near(:text('Resume')), button:has-text('Edit'):near(:text('Resume'))"
+                            ).first
+                            if edit_btn.count() > 0 and edit_btn.is_visible():
+                                print(f"[*] Review page shows old resume; clicking Edit to attach {Path(tailored_pdf).name}...")
+                                tried_review_edit = True
+                                edit_btn.click()
+                                human_pause(1000, 1600)
+                                continue
+                    except Exception:
+                        pass
+
                 if self._has_captcha(apply_page) or not submit_btn.is_enabled():
                     resolved = self._wait_for_human_captcha(apply_page, company, title)
                     if not resolved:
