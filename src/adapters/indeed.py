@@ -261,9 +261,10 @@ class IndeedAdapter:
 
         # Click 'CV options' or 'Upload a different file' / 'Upload a resume'
         cv_opt_btn = page.locator(
-            "button:has-text('CV options'), button[aria-label*='CV options'], button:has-text('Upload a different file'), button:has-text('Upload a resume')"
+            "button:has-text('CV options'):visible, button[aria-label*='CV options']:visible, "
+            "button:has-text('Upload a different file'):visible, button:has-text('Upload a resume'):visible"
         ).first
-        if cv_opt_btn.count() > 0 and cv_opt_btn.is_visible():
+        if cv_opt_btn.count() > 0:
             cv_opt_btn.click()
             human_pause(500, 900)
 
@@ -272,7 +273,7 @@ class IndeedAdapter:
             file_input.set_input_files(pdf_path)
         else:
             upload_opt = page.locator(
-                "button:has-text('Upload a different file'), div[role='option']:has-text('Upload a different file'), [role='menuitem']:has-text('Upload')"
+                "button:has-text('Upload a different file'):visible, div[role='option']:has-text('Upload a different file'):visible, [role='menuitem']:has-text('Upload'):visible"
             ).first
             if upload_opt.count() == 0:
                 return False
@@ -283,8 +284,8 @@ class IndeedAdapter:
         # Wait up to 15s for Indeed to finish uploading & parsing the PDF and enable Continue
         for _ in range(15):
             time.sleep(1.0)
-            cont_btn = page.locator("button:has-text('Continue'), button:has-text('Review your application')").first
-            if cont_btn.count() > 0 and cont_btn.is_visible() and cont_btn.is_enabled():
+            cont_btn = page.locator("button:has-text('Continue'):visible, button:has-text('Review your application'):visible").first
+            if cont_btn.count() > 0 and cont_btn.is_enabled():
                 return True
         return True
 
@@ -404,24 +405,37 @@ class IndeedAdapter:
                         return "NEEDS_REVIEW"
 
             # Review module -> Final submit & Human CAPTCHA Gate
-            submit_btn = apply_page.locator("button:has-text('Submit your application')").first
-            if submit_btn.count() > 0 and submit_btn.is_visible():
+            submit_btn = apply_page.locator("button:has-text('Submit your application'):visible").first
+            if submit_btn.count() > 0:
                 consecutive_idle = 0
 
                 # Verify that the attached resume on the Review page is THIS job's tailored PDF!
+                # Indeed renders the Contact & Resume preview inside a child `about:srcdoc` iframe.
                 if not uploaded_custom and not tried_review_edit:
                     try:
-                        review_text = apply_page.locator("body").inner_text()
-                        if expected_stem not in review_text:
-                            edit_btn = apply_page.locator(
-                                "a[aria-label*='resume' i], button[aria-label*='resume' i], "
-                                "a:has-text('Edit'):near(:text('Resume')), button:has-text('Edit'):near(:text('Resume'))"
-                            ).first
-                            if edit_btn.count() > 0 and edit_btn.is_visible():
-                                print(f"[*] Review page shows old resume; clicking Edit to attach {Path(tailored_pdf).name}...")
+                        resume_frame = None
+                        review_text = ""
+                        for frame in apply_page.frames:
+                            try:
+                                if frame.locator("button[aria-label='Edit resume']").count() > 0:
+                                    resume_frame = frame
+                                    review_text = frame.locator("body").inner_text()
+                                    break
+                            except Exception:
+                                continue
+
+                        if resume_frame is not None and expected_stem not in review_text:
+                            edit_btn = resume_frame.locator("button[aria-label='Edit resume']").first
+                            if edit_btn.is_visible():
+                                print(f"[*] Review iframe shows old resume; clicking 'Edit resume' to attach {Path(tailored_pdf).name}...")
                                 tried_review_edit = True
+                                edit_btn.scroll_into_view_if_needed()
                                 edit_btn.click()
-                                human_pause(1000, 1600)
+                                try:
+                                    apply_page.wait_for_url("**/resume-selection-module**", timeout=8_000)
+                                except Exception:
+                                    pass
+                                human_pause(800, 1400)
                                 continue
                     except Exception:
                         pass
@@ -441,8 +455,8 @@ class IndeedAdapter:
                 continue
 
             # Continue button across contact / resume / question pages
-            cont_btn = apply_page.locator("button:has-text('Continue'), button:has-text('Review your application')").first
-            if cont_btn.count() > 0 and cont_btn.is_visible() and cont_btn.is_enabled():
+            cont_btn = apply_page.locator("button:has-text('Continue'):visible, button:has-text('Review your application'):visible").first
+            if cont_btn.count() > 0 and cont_btn.is_enabled():
                 consecutive_idle = 0
                 cont_btn.click()
                 continue
