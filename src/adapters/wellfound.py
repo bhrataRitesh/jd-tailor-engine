@@ -229,9 +229,13 @@ class WellfoundAdapter:
             return {"company": company, "title": title, **compiled, "status": "DRY_RUN"}
 
         apply_btn.click()
-        human_pause(1200, 2000)
+        try:
+            page.wait_for_selector("[role='dialog']:visible", timeout=8_000)
+        except Exception:
+            pass
+        human_pause(800, 1400)
 
-        dialog = page.locator("[role='dialog']:visible, form:visible").first
+        dialog = page.locator("[role='dialog']:visible").first
         if dialog.count() == 0:
             return None
 
