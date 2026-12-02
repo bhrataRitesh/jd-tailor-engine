@@ -18,6 +18,7 @@ from pathlib import Path
 
 from pypdf import PdfReader
 
+from src.adapters.wellfound import WellfoundAdapter
 from src.ledger_db import LedgerDB
 from src.local_bridge import TailorBridgeHandler
 from src.question_solver import DeterministicQuestionSolver
@@ -167,6 +168,25 @@ class TestZeroTokenPipeline(unittest.TestCase):
         js_tmp.write_text(js_code, encoding="utf-8")
         proc = subprocess.run(["node", "--check", str(js_tmp)], capture_output=True, text=True)
         self.assertEqual(proc.returncode, 0, f"Bookmarklet JS syntax check failed: {proc.stderr}")
+
+    def test_wellfound_adapter_helpers(self):
+        wf = WellfoundAdapter(db=self.db, solver=self.solver, max_exp_years=3)
+        self.assertEqual(wf.build_search_url("Full Stack Developer", "India"), "https://wellfound.com/role/l/full-stack-developer/india")
+        self.assertEqual(wf.build_search_url("Node.js Developer", "Remote"), "https://wellfound.com/role/r/node-js-developer")
+
+        # Experience & seniority guard
+        bad_title, _ = wf._is_experience_mismatch("Senior Backend Engineer", "Node.js TypeScript")
+        self.assertTrue(bad_title)
+        bad_jd, _ = wf._is_experience_mismatch("Backend Engineer", "Requires 5+ years of experience in Node.js")
+        self.assertTrue(bad_jd)
+        ok_job, _ = wf._is_experience_mismatch("Software Engineer", "1-3 years of experience with React and Node.js")
+        self.assertFalse(ok_job)
+
+        # Zero-token pitch generation
+        pitch = wf.build_founder_pitch("Acme AI", "Full Stack Engineer", ["Node.js", "TypeScript", "React.js"])
+        self.assertIn("Acme AI", pitch)
+        self.assertIn("Immediate Joiner", pitch)
+        self.assertIn("shramik-two.vercel.app", pitch)
 
 
 if __name__ == "__main__":

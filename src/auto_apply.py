@@ -19,6 +19,7 @@ import urllib.parse
 from pathlib import Path
 
 from .adapters.indeed import IndeedAdapter
+from .adapters.wellfound import WellfoundAdapter
 from .browser_session import open_browser_context
 from .ledger_db import LedgerDB
 from .local_bridge import run_bridge_server
@@ -54,19 +55,29 @@ def cmd_apply(args: argparse.Namespace) -> None:
     db = LedgerDB()
     solver = DeterministicQuestionSolver(db=db)
 
-    if args.platform != "indeed":
-        print(f"[!] Platform '{args.platform}' adapter is queued in Phase 4 roadmap; currently 'indeed' is live.")
+    if args.platform == "indeed":
+        adapter = IndeedAdapter(
+            db=db,
+            solver=solver,
+            min_score=args.min_score,
+            captcha_wait_sec=args.captcha_wait,
+            dry_run=args.dry_run,
+            pause_on_unknown=args.interactive,
+            max_exp_years=args.max_yoe,
+        )
+    elif args.platform == "wellfound":
+        adapter = WellfoundAdapter(
+            db=db,
+            solver=solver,
+            min_score=args.min_score,
+            captcha_wait_sec=args.captcha_wait,
+            dry_run=args.dry_run,
+            pause_on_unknown=args.interactive,
+            max_exp_years=args.max_yoe,
+        )
+    else:
+        print(f"[!] Unsupported platform: {args.platform}")
         sys.exit(1)
-
-    adapter = IndeedAdapter(
-        db=db,
-        solver=solver,
-        min_score=args.min_score,
-        captcha_wait_sec=args.captcha_wait,
-        dry_run=args.dry_run,
-        pause_on_unknown=args.interactive,
-        max_exp_years=args.max_yoe,
-    )
 
     with open_browser_context(headless=args.headless, cdp_url=args.cdp_url) as (_, ctx):
         results = adapter.run_batch(
@@ -143,7 +154,7 @@ def main() -> None:
     p_tailor.set_defaults(func=cmd_tailor)
 
     p_apply = sub.add_parser("apply", help="Run zero-token auto-apply batch")
-    p_apply.add_argument("--platform", default="indeed", choices=["indeed"])
+    p_apply.add_argument("--platform", default="indeed", choices=["indeed", "wellfound"])
     p_apply.add_argument("--query", required=True, help="Search query e.g. 'MERN Developer'")
     p_apply.add_argument("--location", default="India")
     p_apply.add_argument("--track", default="auto", choices=["auto", "mern", "php", "python"])
