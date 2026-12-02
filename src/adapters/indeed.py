@@ -663,16 +663,19 @@ class IndeedAdapter:
                 print(f"[-] Skip (already applied or no Apply now button): {company} — {title}")
                 continue
 
-            # Sync Indeed profile resume in a clean tab so even if SmartApply skips resume-selection-module,
-            # the exact tailored PDF for THIS job is already attached.
-            sync_page = ctx.new_page()
-            try:
-                self._sync_profile_resume(sync_page, compiled["pdf_path"])
-            finally:
-                try:
-                    sync_page.close()
-                except Exception:
-                    pass
+            # Sync Indeed profile resume on the SAME tab (zero extra tabs/popups), then return to view_url
+            self._sync_profile_resume(page, compiled["pdf_path"])
+            page.goto(view_url, wait_until="domcontentloaded", timeout=25_000)
+            human_pause(1000, 1600)
+
+            apply_el = page.locator(
+                "a:has-text('Apply now'), button#indeedApplyButton, "
+                "button:has-text('Apply now'):visible, "
+                "button:has-text('Apply with Indeed'):visible, "
+                "a:has-text('Apply with Indeed'):visible"
+            ).first
+            if apply_el.count() == 0:
+                continue
 
             pages_before = len(ctx.pages)
             apply_el.click()

@@ -80,17 +80,36 @@ def cmd_apply(args: argparse.Namespace) -> None:
         print(f"[!] Unsupported platform: {args.platform}")
         sys.exit(1)
 
-    with open_browser_context(headless=args.headless, cdp_url=args.cdp_url, background=args.background) as (_, ctx):
-        results = adapter.run_batch(
-            ctx=ctx,
-            query=args.query,
-            location=args.location,
-            track=args.track,
-            limit=args.limit,
-            days=args.days,
-        )
+    queries = [q.strip() for q in args.query.split(",") if q.strip()]
+    tracks = [t.strip().lower() for t in args.track.split(",") if t.strip()]
+    valid_tracks = {"auto", "mern", "php", "python"}
+    for t in tracks:
+        if t not in valid_tracks:
+            print(f"[!] Invalid track '{t}'. Valid choices: auto, mern, php, python")
+            sys.exit(1)
 
-    print(f"\n[*] Batch complete. Processed {len(results)} jobs (Zero LLM tokens consumed).")
+    if len(tracks) == 1 and len(queries) > 1:
+        tracks = tracks * len(queries)
+    elif len(tracks) != len(queries):
+        print("[!] When passing comma-separated --query and --track, their counts must match (or pass one --track).")
+        sys.exit(1)
+
+    all_results = []
+    with open_browser_context(headless=args.headless, cdp_url=args.cdp_url, background=args.background) as (_, ctx):
+        for idx, (q, t) in enumerate(zip(queries, tracks), start=1):
+            if len(queries) > 1:
+                print(f"\n=== [{idx}/{len(queries)}] Running {args.platform.upper()} | Query: '{q}' | Track: {t.upper()} ===")
+            res = adapter.run_batch(
+                ctx=ctx,
+                query=q,
+                location=args.location,
+                track=t,
+                limit=args.limit,
+                days=args.days,
+            )
+            all_results.extend(res)
+
+    print(f"\n[*] Batch complete. Processed {len(all_results)} jobs in a single Chrome session (Zero LLM tokens consumed).")
 
 
 def cmd_solve(args: argparse.Namespace) -> None:
@@ -156,9 +175,9 @@ def main() -> None:
 
     p_apply = sub.add_parser("apply", help="Run zero-token auto-apply batch")
     p_apply.add_argument("--platform", default="indeed", choices=["indeed", "wellfound"])
-    p_apply.add_argument("--query", required=True, help="Search query e.g. 'MERN Developer'")
+    p_apply.add_argument("--query", required=True, help="Search query (or comma-separated queries e.g. 'MERN Developer,Python Developer')")
     p_apply.add_argument("--location", default="India")
-    p_apply.add_argument("--track", default="auto", choices=["auto", "mern", "php", "python"])
+    p_apply.add_argument("--track", default="auto", help="Track(s): auto, mern, php, python (or comma-separated matching --query)")
     p_apply.add_argument("--limit", type=int, default=5)
     p_apply.add_argument("--days", type=int, default=3, help="Only fetch jobs posted in last N days (default: 3; use 1 for last 24h)")
     p_apply.add_argument("--max-yoe", type=int, default=3, help="Skip Senior/Lead roles or JDs requiring >N yrs exp (0 to disable)")
