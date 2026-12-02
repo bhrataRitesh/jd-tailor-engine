@@ -25,10 +25,12 @@ def open_browser_context(
     headless: bool = False,
     profile_dir: Optional[Path] = None,
     cdp_url: Optional[str] = None,
+    background: bool = False,
 ) -> Iterator[tuple]:
     """
     Yields (playwright, browser_context).
-    Supports persistent Chrome context (default) or explicit CDP attachment (--cdp-url).
+    Supports persistent Chrome context (default), minimized/off-screen background mode,
+    or explicit CDP attachment (--cdp-url).
     """
     from playwright.sync_api import sync_playwright
 
@@ -45,15 +47,19 @@ def open_browser_context(
         user_dir = Path(profile_dir) if profile_dir else DEFAULT_PROFILE_DIR
         user_dir.mkdir(parents=True, exist_ok=True)
 
+        chrome_args = [
+            "--disable-blink-features=AutomationControlled",
+            "--no-first-run",
+            "--no-default-browser-check",
+        ]
+        if background and not headless:
+            chrome_args.extend(["--window-position=-32000,-32000", "--start-minimized"])
+
         launch_kwargs = dict(
             user_data_dir=str(user_dir),
             headless=headless,
             viewport={"width": 1366, "height": 860},
-            args=[
-                "--disable-blink-features=AutomationControlled",
-                "--no-first-run",
-                "--no-default-browser-check",
-            ],
+            args=chrome_args,
             ignore_default_args=["--enable-automation"],
         )
 

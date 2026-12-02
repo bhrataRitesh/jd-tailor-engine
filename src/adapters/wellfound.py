@@ -31,6 +31,7 @@ class WellfoundAdapter:
         dry_run: bool = False,
         pause_on_unknown: bool = False,
         max_exp_years: int = 3,
+        cooldown_sec: int = 0,
     ):
         self.db = db
         self.solver = solver
@@ -39,6 +40,7 @@ class WellfoundAdapter:
         self.dry_run = dry_run
         self.pause_on_unknown = pause_on_unknown
         self.max_exp_years = max_exp_years
+        self.cooldown_sec = cooldown_sec
 
     def build_search_url(self, query: str, location: str = "India") -> str:
         """Build a Wellfound role/location search URL slug or fallback query URL."""
@@ -389,5 +391,15 @@ class WellfoundAdapter:
             if res.get("status") == "BLOCKED":
                 break
             results.append(res)
+
+            # Wait for Wellfound's 5-min undo window to finalize before syncing next job's tailored PDF
+            submitted_cnt = len([r for r in results if r["status"] == "SUBMITTED"])
+            if (
+                res.get("status") == "SUBMITTED"
+                and self.cooldown_sec > 0
+                and submitted_cnt < limit
+            ):
+                print(f"[*] Cooldown {self.cooldown_sec}s so Wellfound locks this tailored PDF before next job...")
+                time.sleep(self.cooldown_sec)
 
         return results

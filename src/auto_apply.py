@@ -74,12 +74,13 @@ def cmd_apply(args: argparse.Namespace) -> None:
             dry_run=args.dry_run,
             pause_on_unknown=args.interactive,
             max_exp_years=args.max_yoe,
+            cooldown_sec=args.cooldown,
         )
     else:
         print(f"[!] Unsupported platform: {args.platform}")
         sys.exit(1)
 
-    with open_browser_context(headless=args.headless, cdp_url=args.cdp_url) as (_, ctx):
+    with open_browser_context(headless=args.headless, cdp_url=args.cdp_url, background=args.background) as (_, ctx):
         results = adapter.run_batch(
             ctx=ctx,
             query=args.query,
@@ -165,6 +166,8 @@ def main() -> None:
     p_apply.add_argument("--captcha-wait", type=int, default=120)
     p_apply.add_argument("--dry-run", action="store_true", help="Score + compile PDFs without submitting")
     p_apply.add_argument("--headless", action="store_true", help="Run Chrome headless (not recommended for CAPTCHA)")
+    p_apply.add_argument("--background", action="store_true", help="Keep Chrome minimized/off-screen so it never steals focus")
+    p_apply.add_argument("--cooldown", type=int, default=0, help="Seconds to wait after each submit (e.g. 310 for Wellfound 5-min window)")
     p_apply.add_argument("--interactive", action="store_true", help="Prompt in CLI on unknown questions and cache")
     p_apply.add_argument("--cdp-url", default=None)
     p_apply.set_defaults(func=cmd_apply)
