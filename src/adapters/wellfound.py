@@ -295,12 +295,18 @@ class WellfoundAdapter:
         if dialog.count() == 0:
             return None
 
-        # Fill founder/recruiter note
+        # Fill founder/recruiter note (skip disabled customQuestionAnswers textareas)
         pitch = self.build_founder_pitch(company, title, compiled["matched_keywords"])
-        note_box = dialog.locator("textarea:visible").first
+        note_box = dialog.locator(
+            "textarea[name='userNote']:visible, textarea:not([name^='customQuestionAnswers']):visible"
+        ).first
         if note_box.count() > 0:
-            note_box.fill(pitch)
-            human_pause(400, 800)
+            try:
+                if note_box.is_enabled():
+                    note_box.fill(pitch)
+                    human_pause(400, 800)
+            except Exception:
+                pass
 
         # Upload custom tailored PDF if file input is exposed inside modal
         file_inp = dialog.locator("input[type='file']").first
@@ -373,7 +379,11 @@ class WellfoundAdapter:
         for job_url in job_urls:
             if len([r for r in results if r["status"] in ("SUBMITTED", "DRY_RUN")]) >= limit:
                 break
-            res = self._apply_to_job_page(ctx, page, job_url, track=track)
+            try:
+                res = self._apply_to_job_page(ctx, page, job_url, track=track)
+            except Exception as exc:
+                print(f"[!] Wellfound job error ({job_url}): {exc}")
+                continue
             if not res:
                 continue
             if res.get("status") == "BLOCKED":
