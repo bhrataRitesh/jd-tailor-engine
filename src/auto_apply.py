@@ -20,7 +20,7 @@ from pathlib import Path
 
 from .adapters.indeed import IndeedAdapter
 from .adapters.wellfound import WellfoundAdapter
-from .browser_session import open_browser_context
+from .browser_session import get_platform_profile_dir, open_browser_context
 from .ledger_db import LedgerDB
 from .local_bridge import run_bridge_server
 from .question_solver import DeterministicQuestionSolver
@@ -95,7 +95,13 @@ def cmd_apply(args: argparse.Namespace) -> None:
         sys.exit(1)
 
     all_results = []
-    with open_browser_context(headless=args.headless, cdp_url=args.cdp_url, background=args.background) as (_, ctx):
+    profile_dir = get_platform_profile_dir(args.platform)
+    with open_browser_context(
+        headless=args.headless,
+        profile_dir=profile_dir,
+        cdp_url=args.cdp_url,
+        background=args.background,
+    ) as (_, ctx):
         for idx, (q, t) in enumerate(zip(queries, tracks), start=1):
             if len(queries) > 1:
                 print(f"\n=== [{idx}/{len(queries)}] Running {args.platform.upper()} | Query: '{q}' | Track: {t.upper()} ===")

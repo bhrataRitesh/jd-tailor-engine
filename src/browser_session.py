@@ -6,12 +6,35 @@ default-directory remote-debugging restrictions.
 """
 
 import random
+import shutil
 import time
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Iterator, Optional
 
 DEFAULT_PROFILE_DIR = Path.home() / ".autoapply-chrome-profile"
+
+
+def get_platform_profile_dir(platform: str) -> Path:
+    """
+    Return an isolated Chrome user-data-dir per platform (e.g. ~/.autoapply-chrome-profile-indeed)
+    so Indeed and Wellfound can run simultaneously in parallel terminals.
+    Seeds from DEFAULT_PROFILE_DIR on first run so existing logins carry over.
+    """
+    target = Path.home() / f".autoapply-chrome-profile-{platform.lower()}"
+    if not target.exists() and DEFAULT_PROFILE_DIR.exists():
+        try:
+            shutil.copytree(
+                DEFAULT_PROFILE_DIR,
+                target,
+                ignore=shutil.ignore_patterns("SingletonLock", "SingletonSocket", "SingletonCookie", "RunningChromeVersion"),
+                dirs_exist_ok=True,
+            )
+            print(f"[*] Initialized isolated Chrome profile for {platform} from saved session: {target}")
+        except Exception as exc:
+            print(f"[!] Could not seed profile {target} ({exc}); starting fresh profile.")
+            target.mkdir(parents=True, exist_ok=True)
+    return target
 
 
 def human_pause(min_ms: int = 650, max_ms: int = 1600) -> None:
