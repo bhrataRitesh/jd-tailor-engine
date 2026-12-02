@@ -39,7 +39,14 @@ class IndeedAdapter:
         self.pause_on_unknown = pause_on_unknown
         self.max_exp_years = max_exp_years
 
-    def build_search_url(self, query: str, location: str = "India", easily_apply: bool = True, days: int = 3) -> str:
+    def build_search_url(
+        self,
+        query: str,
+        location: str = "India",
+        easily_apply: bool = True,
+        days: int = 3,
+        start: int = 0,
+    ) -> str:
         params = {
             "q": query,
             "l": location,
@@ -47,6 +54,8 @@ class IndeedAdapter:
         }
         if easily_apply:
             params["ia"] = "1"
+        if start > 0:
+            params["start"] = str(start)
         return f"{self.BASE_SEARCH_URL}?{urllib.parse.urlencode(params)}"
 
     def _is_experience_mismatch(self, title: str, jd_text: str) -> Tuple[bool, str]:
@@ -60,12 +69,17 @@ class IndeedAdapter:
                 if senior_kw in title_l:
                     return True, f"Seniority filter ('{senior_kw.strip()}' in title)"
 
-        # Check explicit minimum years in title or JD (e.g., "4+ years", "3-5 years", "5 yrs")
-        for src_label, text in (("title", title_l), ("JD", jd_text[:1500].lower())):
-            for m in re.finditer(r"(\d+)\s*(?:\+|to|-|–)?\s*(?:\d+)?\s*(?:\+)?\s*(?:years?|yrs?)\b", text):
-                min_yrs = int(m.group(1))
-                if min_yrs > self.max_exp_years and min_yrs <= 15:
-                    return True, f"Requires {min_yrs}+ yrs in {src_label} (cap={self.max_exp_years})"
+        # Check explicit minimum years tied to experience (avoids false positives like "5+ years in business")
+        exp_patterns = (
+            r"(\d+)\s*(?:\+|to|-|–)?\s*(?:\d+)?\s*(?:\+)?\s*(?:years?|yrs?)\s+(?:of\s+)?(?:relevant\s+|hands-on\s+|work\s+|industry\s+)?(?:experience|exp)\b",
+            r"(?:experience|exp|minimum|at\s+least)\s*(?:of|:|-)?\s*(\d+)\s*(?:\+|to|-|–)?\s*(?:\d+)?\s*(?:\+)?\s*(?:years?|yrs?)\b",
+        )
+        for src_label, text in (("title", title_l), ("JD", jd_text[:2000].lower())):
+            for pat in exp_patterns:
+                for m in re.finditer(pat, text):
+                    min_yrs = int(m.group(1))
+                    if self.max_exp_years < min_yrs <= 15:
+                        return True, f"Requires {min_yrs}+ yrs exp in {src_label} (cap={self.max_exp_years})"
 
         return False, ""
 
@@ -504,23 +518,52 @@ class IndeedAdapter:
         limit: int = 5,
         days: int = 3,
     ) -> List[Dict[str, Any]]:
-        """Execute up to `limit` non-duplicate applications for a search query."""
+        """Execute up to `limit` non-duplicate applications for a search query (paginates up to 5 pages)."""
         page = ctx.pages[0] if ctx.pages else ctx.new_page()
-        search_url = self.build_search_url(query=query, location=location, easily_apply=True, days=days)
-        page.goto(search_url, wait_until="domcontentloaded", timeout=30_000)
-        human_pause(1500, 2500)
-
         results: List[Dict[str, Any]] = []
-        page.wait_for_selector("a[data-jk]", timeout=15_000)
-        job_links = page.locator("a[data-jk]").all()
-        jk_keys = []
-        for l in job_links:
-            jk = l.get_attribute("data-jk")
-            if jk and jk not in jk_keys:
-                jk_keys.append(jk)
+        seen_jks = set()
 
-        print(f"[*] Found {len(jk_keys)} target job cards on Indeed search.")
+        for page_idx in range(5):
+            if len([r for r in results if r["status"] in ("SUBMITTED", "DRY_RUN")]) >= limit:
+                break
 
+            search_url = self.build_search_url(
+                query=query, location=location, easily_apply=True, days=days, start=page_idx * 10
+            )
+            page.goto(search_url, wait_until="domcontentloaded", timeout=30_000)
+            human_pause(1500, 2500)
+
+            try:
+                page.wait_for_selector("a[data-jk]", timeout=12_000)
+            except Exception:
+                print(f"[*] No more job cards on search page {page_idx + 1}.")
+                break
+
+            job_links = page.locator("a[data-jk]").all()
+            jk_keys = []
+            for l in job_links:
+                jk = l.get_attribute("data-jk")
+                if jk and jk not in seen_jks:
+                    seen_jks.add(jk)
+                    jk_keys.append(jk)
+
+            if not jk_keys:
+                break
+
+            print(f"[*] Page {page_idx + 1}: Found {len(jk_keys)} new target job cards on Indeed search.")
+            self._process_jk_batch(ctx, page, jk_keys, track, limit, results)
+
+        return results
+
+    def _process_jk_batch(
+        self,
+        ctx,
+        page,
+        jk_keys: List[str],
+        track: str,
+        limit: int,
+        results: List[Dict[str, Any]],
+    ) -> None:
         for jk in jk_keys:
             if len([r for r in results if r["status"] in ("SUBMITTED", "DRY_RUN")]) >= limit:
                 break
@@ -604,6 +647,7 @@ class IndeedAdapter:
                 continue
 
             if apply_el.count() == 0:
+                print(f"[-] Skip (already applied or no Apply now button): {company} — {title}")
                 continue
 
             # Sync Indeed profile resume in a clean tab so even if SmartApply skips resume-selection-module,
@@ -635,5 +679,3 @@ class IndeedAdapter:
                     target_page.close()
                 except Exception:
                     pass
-
-        return results
