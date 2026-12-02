@@ -157,8 +157,49 @@ class WellfoundAdapter:
 
         return True
 
+    def _sync_profile_resume(self, sync_page, pdf_path: str) -> bool:
+        """
+        Sync Wellfound's profile resume (`wellfound.com/profile/edit` -> `Resume / CV`)
+        to the current job's exact JD-tailored 1-page PDF before submitting.
+        """
+        from pathlib import Path
+
+        target_name = Path(pdf_path).name
+        try:
+            sync_page.goto("https://wellfound.com/profile/edit", wait_until="domcontentloaded", timeout=25_000)
+            human_pause(1000, 1600)
+
+            resume_tab = sync_page.locator("a:has-text('Resume / CV'):visible").first
+            if resume_tab.count() > 0:
+                resume_tab.click()
+                human_pause(900, 1500)
+
+            file_inp = sync_page.locator("input[type='file'][accept*='.pdf']").first
+            if file_inp.count() == 0:
+                file_inp = sync_page.locator("input[type='file']").first
+            if file_inp.count() == 0:
+                print("[!] Could not find resume file input on wellfound.com/profile/edit")
+                return False
+
+            file_inp.set_input_files(pdf_path)
+
+            # Wait up to 12s for confirmation or new filename
+            for _ in range(12):
+                time.sleep(1.0)
+                txt = sync_page.locator("body").inner_text()
+                if "has been updated" in txt.lower() or target_name in txt:
+                    print(f"[+] Synced Wellfound profile resume -> {target_name}")
+                    return True
+
+            print(f"[*] Uploaded {target_name} to Wellfound profile; proceeding...")
+            return True
+        except Exception as exc:
+            print(f"[!] Wellfound profile resume sync warning: {exc}")
+            return False
+
     def _apply_to_job_page(
         self,
+        ctx,
         page,
         job_url: str,
         track: str,
@@ -227,6 +268,16 @@ class WellfoundAdapter:
             )
             print(f"[+] DRY_RUN [{compiled['track'].upper()} {compiled['match_score']}%]: {company} — {title} -> {compiled['pdf_path']}")
             return {"company": company, "title": title, **compiled, "status": "DRY_RUN"}
+
+        # Sync Wellfound profile resume in a clean tab so the exact JD-tailored PDF is attached
+        sync_page = ctx.new_page()
+        try:
+            self._sync_profile_resume(sync_page, compiled["pdf_path"])
+        finally:
+            try:
+                sync_page.close()
+            except Exception:
+                pass
 
         apply_btn.click()
         try:
@@ -322,7 +373,7 @@ class WellfoundAdapter:
         for job_url in job_urls:
             if len([r for r in results if r["status"] in ("SUBMITTED", "DRY_RUN")]) >= limit:
                 break
-            res = self._apply_to_job_page(page, job_url, track=track)
+            res = self._apply_to_job_page(ctx, page, job_url, track=track)
             if not res:
                 continue
             if res.get("status") == "BLOCKED":
