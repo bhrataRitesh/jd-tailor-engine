@@ -570,9 +570,17 @@ class IndeedAdapter:
 
             view_url = f"https://in.indeed.com/viewjob?jk={jk}"
             page.goto(view_url, wait_until="domcontentloaded", timeout=25_000)
-            human_pause(1200, 2000)
+            human_pause(2200, 3500)
 
             body_text = page.locator("body").inner_text()
+            page_title = page.title()
+            if (
+                "Additional Verification Required" in body_text
+                or "Blocked - Indeed" in page_title
+                or "Just a moment" in page_title
+            ):
+                print("\n[!] Cloudflare verification gate hit on Indeed. Stopping batch cleanly to avoid rate-limit.")
+                break
             lines = [ln.strip() for ln in body_text.splitlines() if ln.strip()]
 
             # Robust extraction from React Native Web viewjob layout
@@ -624,8 +632,13 @@ class IndeedAdapter:
                 print(f"[-] Skip low fit ({compiled['match_score']}%): {company} — {title}")
                 continue
 
-            # Check Easily Apply link / button
-            apply_el = page.locator("a:has-text('Apply now'), button#indeedApplyButton, button:has-text('Apply now'):visible").first
+            # Check Easily Apply link / button ('Apply now' or 'Apply with Indeed')
+            apply_el = page.locator(
+                "a:has-text('Apply now'), button#indeedApplyButton, "
+                "button:has-text('Apply now'):visible, "
+                "button:has-text('Apply with Indeed'):visible, "
+                "a:has-text('Apply with Indeed'):visible"
+            ).first
             external_el = page.locator("a:has-text('Apply on company site'), button:has-text('Apply on company site')").first
             if external_el.count() > 0 and external_el.is_visible() and apply_el.count() == 0:
                 self.db.record_application(
