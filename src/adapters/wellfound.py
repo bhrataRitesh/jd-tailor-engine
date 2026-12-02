@@ -271,15 +271,14 @@ class WellfoundAdapter:
             print(f"[+] DRY_RUN [{compiled['track'].upper()} {compiled['match_score']}%]: {company} — {title} -> {compiled['pdf_path']}")
             return {"company": company, "title": title, **compiled, "status": "DRY_RUN"}
 
-        # Sync Wellfound profile resume in a clean tab so the exact JD-tailored PDF is attached
-        sync_page = ctx.new_page()
-        try:
-            self._sync_profile_resume(sync_page, compiled["pdf_path"])
-        finally:
-            try:
-                sync_page.close()
-            except Exception:
-                pass
+        # Sync Wellfound profile resume on the SAME tab (zero extra tabs/popups), then return to job_url
+        self._sync_profile_resume(page, compiled["pdf_path"])
+        page.goto(job_url, wait_until="domcontentloaded", timeout=25_000)
+        human_pause(1200, 2000)
+
+        apply_btn = page.locator("button:has-text('Apply'):visible, a:has-text('Apply now'):visible").first
+        if apply_btn.count() == 0:
+            return None
 
         apply_btn.click()
         try:
